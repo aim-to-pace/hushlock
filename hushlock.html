@@ -23,13 +23,13 @@
   This file is the complete source code. Third-party components keep their own licences:
   see the text block with id "licenses" at the end of this file.
 -->
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+SAY8KiII4SvfFccnd9gn7ABNBXbcJQQNLBYR8vEDQ=' 'sha256-eN7TpjDztak9H5IM4yX+y3cw8nKLY9msPIyn6avkjFU=' 'sha256-eXtQJP1YJgQIHr9BHjtN/A/mZBz+nKY9qKeFSUc0pOA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+SAY8KiII4SvfFccnd9gn7ABNBXbcJQQNLBYR8vEDQ=' 'sha256-MLsfKKs+evIIcE+Y2PGqQm29NrAyRCChtK05ecfBLk8=' 'sha256-vxj+vm2Rc5DfzrdSwa6SsKaRh8bIBKUkiXkA9Ya3LCI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -921,6 +921,7 @@ html { scrollbar-gutter: stable; }   /* the scrollbar's room is always reserved:
 .a2p-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; margin: 0 0 6px; }
 .a2p-row > * { display: inline-flex; align-items: center; min-block-size: 32px; }
 .a2p-dot { opacity: .7; }
+.a2p-row > [hidden], .a2p-legal > [hidden] { display: none; }
 .a2p-link, .a2p-act {
   padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
   text-decoration: underline; text-underline-offset: .2em;
@@ -1056,8 +1057,25 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 .a2p-btn[hidden] { display: none; }
 /* /WIDGET tool-frame */
 </style>
+<!-- Ohne JavaScript: kein totes Formular, nur der kurze Text in <body> (main.nojs). -->
+<noscript><style>
+  body > :not(noscript){display:none !important}
+  .nojs{display:block; max-width:34rem; margin:0 auto; padding:48px 20px; line-height:1.6}
+  .nojs h1{margin:0 0 16px; font-size:28px}
+  .nojs p{margin:0 0 16px}
+  .nojs [lang="de"]{color:var(--muted)}
+  .nojs a{display:inline-block; padding-block:12px; color:var(--accent)}
+</style></noscript>
 </head>
 <body>
+<noscript>
+  <main class="nojs">
+    <h1>hushlock</h1>
+    <p>hushlock encrypts messages and files with a password. Everything happens on your device and nothing is sent anywhere, so it needs JavaScript. Switch it on and reload the page.</p>
+    <p lang="de">hushlock verschlüsselt Nachrichten und Dateien mit einem Passwort, komplett auf deinem Gerät. Dafür braucht es JavaScript.</p>
+    <p><a href="https://github.com/aim-to-pace/hushlock">Source code</a></p>
+  </main>
+</noscript>
 <!-- WIDGET tool-frame v2 · bar -->
 <header class="a2p-bar" id="a2p-bar">
   <a class="a2p-addr" id="a2p-addr" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer"><span class="a2p-site">aim-to-pace.ai /</span><h1 class="a2p-name" id="a2p-name">Tool</h1></a>
@@ -1079,7 +1097,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
   <button class="a2p-mi" type="button" role="menuitem" id="a2p-flight" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01"/></svg><span id="a2p-flight-text">Offline check</span></button>
   <button class="a2p-mi" type="button" role="menuitem" id="a2p-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13V7M15 10l-3 3-3-3M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM12 17v4M8 21h8"/></svg><span id="a2p-install-text">Install as app</span></button>
   <div class="a2p-msep" id="a2p-ask-sep" role="separator" hidden></div>
-  <a class="a2p-mi a2p-ask" role="menuitem" id="a2p-ask" href="https://aim-to-pace.ai/support/" target="_blank" rel="noopener noreferrer" hidden><span><span class="a2p-ask-q" id="a2p-ask-q">Did this tool help you?</span> <span class="a2p-ask-l" id="a2p-ask-l">Back this tool</span></span></a>
+  <a class="a2p-mi a2p-ask" role="menuitem" id="a2p-ask" href="https://aim-to-pace.ai/support/" target="_blank" rel="noopener noreferrer" hidden><span><span class="a2p-ask-q" id="a2p-ask-q">Did this tool help you?</span> <span class="a2p-ask-l" id="a2p-ask-l">Support this tool</span></span></a>
 </div>
 <dialog class="a2p-sheet a2p-side" id="a2p-set" aria-labelledby="a2p-set-h">
   <div class="a2p-sheet-head"><h2 id="a2p-set-h">Settings</h2><button class="a2p-ic" type="button" data-a2p-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -1087,7 +1105,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
     <div id="a2p-set-tool"></div>
     <section class="a2p-sec" aria-labelledby="a2p-set-frame-h">
       <h3 id="a2p-set-frame-h">This tool</h3>
-      <label class="a2p-check"><input type="checkbox" id="a2p-ask-on" checked><span id="a2p-ask-on-text">Show the hint “Back this tool”</span></label>
+      <label class="a2p-check"><input type="checkbox" id="a2p-ask-on" checked><span id="a2p-ask-on-text">Show the hint “Support this tool”</span></label>
       <label class="a2p-check" id="a2p-inst-row" hidden><input type="checkbox" id="a2p-inst-on" checked><span id="a2p-inst-on-text">Show the hint “Install as app”</span></label>
       <p class="a2p-note" id="a2p-ask-note">Once per visit after something worked, and in the Export menu.</p>
       <fieldset class="a2p-upd" id="a2p-upd" hidden>
@@ -1126,7 +1144,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
       <section id="a2p-i-support" aria-labelledby="a2p-i-support-h">
         <h2 id="a2p-i-support-h">Share &amp; more</h2>
         <p class="a2p-row">
-          <a class="a2p-link" id="a2p-give" href="https://aim-to-pace.ai/support/" target="_blank" rel="noopener noreferrer">Back this tool</a>
+          <a class="a2p-link" id="a2p-give" href="https://aim-to-pace.ai/support/" target="_blank" rel="noopener noreferrer">Support this tool</a>
           <span class="a2p-dot" aria-hidden="true">·</span>
           <a class="a2p-link" id="a2p-more" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer">More tools</a>
           <span class="a2p-dot" aria-hidden="true">·</span>
@@ -1140,6 +1158,8 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
           <a class="a2p-link" id="a2p-verify" href="https://aim-to-pace.ai/tools/verify/" target="_blank" rel="noopener noreferrer">Verify it yourself</a></p>
         <p class="a2p-row">
           <a class="a2p-link" id="a2p-i-licence" href="https://aim-to-pace.ai/en/terms/" target="_blank" rel="noopener noreferrer">Licence</a>
+          <span class="a2p-dot" aria-hidden="true" hidden>·</span>
+          <a class="a2p-link" id="a2p-i-source" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer" hidden>Source code</a>
           <span class="a2p-dot" aria-hidden="true">·</span>
           <a class="a2p-link" id="a2p-i-third" href="https://aim-to-pace.ai/licenses/" target="_blank" rel="noopener noreferrer">Third-party licences</a>
           <!--a2p-site--><span class="a2p-dot" aria-hidden="true">·</span>
@@ -1625,7 +1645,9 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 </div>
 <!-- WIDGET tool-frame v2 · legal -->
 <p class="a2p-legal" id="a2p-legal">
-  <a class="a2p-link" id="a2p-licence" href="https://aim-to-pace.ai/en/terms/" target="_blank" rel="noopener noreferrer">Licence</a><!--a2p-site-->
+  <a class="a2p-link" id="a2p-licence" href="https://aim-to-pace.ai/en/terms/" target="_blank" rel="noopener noreferrer">Licence</a>
+  <span class="a2p-dot" aria-hidden="true" hidden>·</span>
+  <a class="a2p-link" id="a2p-source" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer" hidden>Source code</a><!--a2p-site-->
   <span class="a2p-dot" aria-hidden="true">·</span>
   <a class="a2p-link" id="a2p-imprint" href="https://aim-to-pace.ai/en/imprint/" target="_blank" rel="noopener noreferrer">Legal notice</a>
   <span class="a2p-dot" aria-hidden="true">·</span>
@@ -5790,7 +5812,7 @@ const A2P_TOOL = {
   // The release this file is. "Check version" (menu and ⓘ → Version) checks the stored copy against it in a
   // dialog; this page itself makes no request. Change release and built with every release, then
   // npm run hushlock:stamp (it writes release and SHA-256 into sw.js); scripts/hushlock-release.mjs checks them.
-  release: '2026.12.19.3', built: '2026-12-19',
+  release: '2026.12.19.4', built: '2026-12-19',
   repo: 'aim-to-pace/hushlock',   // the public releases: where "Check version" sends for the second opinion
   home: 'https://hushlock.aim-to-pace.ai/',   // its own address: links of this file that mean "the tool"
   offlineTry: { en: 'Encrypt something.', de: 'Etwas verschlüsseln.' },   // step 3 of the offline check
@@ -5820,8 +5842,8 @@ const A2P = (() => {
       offline: 'Offline copy (HTML)', offlineDone: 'Offline copy saved.',
       isCopy: 'This already is the offline copy. Pass the file on as it is.',
       offlineFail: 'The offline copy did not work here. Save it from aim-to-pace.ai.',
-      ask: 'Did {name} help you?', give: 'Back {name}', by: 'by aim-to-pace', byLabel: 'aim-to-pace.ai: all tools (opens in a new tab)', close: 'Close',
-      thisTool: 'This tool', askOn: 'Show the hint “Back {name}”', askNote: 'Once per visit after something worked, and in the {menu} menu.',
+      ask: 'Did {name} help you?', give: 'Support {name}', by: 'by aim-to-pace', byLabel: 'aim-to-pace.ai: all tools (opens in a new tab)', close: 'Close',
+      thisTool: 'This tool', askOn: 'Show the hint “Support {name}”', askNote: 'Once per visit after something worked, and in the {menu} menu.',
       wipe: 'Reset', wipeSure: 'Click again to reset',
       wipeNote: 'Starts the tool afresh: empties every field and chosen file and deletes what it keeps in this browser. Your downloads stay.',
       help: 'Help',
@@ -5845,7 +5867,7 @@ const A2P = (() => {
       offLegal: 'The copy keeps the licence. The legal notice and privacy page of the website are left out, because the copy no longer comes from the website.',
       more: 'More tools', legal: 'Legal', trust: 'No account, no tracking. This tool sends nothing from you.',
       verify: 'Verify it yourself', verifyOff: 'Check that it really runs offline',
-      licence: 'Licence', third: 'Third-party licences', imprint: 'Legal notice', privacy: 'Privacy',
+      licence: 'Licence', source: 'Source code', third: 'Third-party licences', imprint: 'Legal notice', privacy: 'Privacy',
       version: 'Version', versionLine: '{name} {version}', versionLineCopy: '{name} {version} (offline copy)', versionFrame: 'tool frame v2',
       built: 'built {date}', pill: 'Version {version}', pillCopy: 'Offline copy {version}', pillTip: 'Version details in Info',
       months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
@@ -5875,6 +5897,9 @@ const A2P = (() => {
       vd_file: 'A file from your device cannot check itself. See ⓘ → Verify it yourself.',
       vd_error: 'This browser cannot check here.',
       vcNote: 'Here the tool checks itself. For a second opinion, compare the checksum with the release on GitHub.',
+      vcNoteOwn: 'Here the tool checks itself: the copy stored on this device against the page this address published.',
+      vd_badOwn: 'Enter nothing confidential. Reload with internet.',
+      versionShort: 'Version {version}',
       vcNoteFile: 'Compare the file’s SHA-256 checksum with the release on GitHub.',
       copyNoteRel: 'This file stays as it is and never updates itself. “Check version” says how to compare it.',
       copyNewer: 'This version {now} is newer than your offline copy {copy}.',
@@ -5913,7 +5938,7 @@ const A2P = (() => {
       offLegal: 'Die Kopie behält die Lizenz. Impressum und Datenschutz der Website fehlen darin, weil die Kopie nicht mehr von der Website kommt.',
       more: 'Mehr Tools', legal: 'Rechtliches', trust: 'Kein Account, kein Tracking. Dieses Tool sendet nichts von dir.',
       verify: 'Selbst nachprüfen', verifyOff: 'Prüfen, dass es wirklich offline läuft',
-      licence: 'Lizenz', third: 'Lizenzen Dritter', imprint: 'Impressum', privacy: 'Datenschutz',
+      licence: 'Lizenz', source: 'Quellcode', third: 'Lizenzen Dritter', imprint: 'Impressum', privacy: 'Datenschutz',
       version: 'Version', versionLine: '{name} {version}', versionLineCopy: '{name} {version} (Offline-Kopie)', versionFrame: 'Tool-Rahmen v2',
       built: 'gebaut {date}', pill: 'Version {version}', pillCopy: 'Offline-Kopie {version}', pillTip: 'Details zur Version in Info',
       months: 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez',
@@ -5943,6 +5968,9 @@ const A2P = (() => {
       vd_file: 'Eine Datei vom Gerät kann sich nicht selbst prüfen. Siehe ⓘ → Selbst nachprüfen.',
       vd_error: 'Dieser Browser kann hier nicht prüfen.',
       vcNote: 'Hier prüft sich das Tool selbst. Für eine zweite Meinung: Vergleiche die Prüfsumme mit dem Release auf GitHub.',
+      vcNoteOwn: 'Hier prüft sich das Tool selbst: die auf diesem Gerät gespeicherte Kopie gegen die Seite, die diese Adresse veröffentlicht hat.',
+      vd_badOwn: 'Gib nichts Vertrauliches ein. Mit Internet neu laden.',
+      versionShort: 'Version {version}',
       vcNoteFile: 'Vergleiche die SHA-256-Prüfsumme der Datei mit dem Release auf GitHub.',
       copyNoteRel: 'Diese Datei bleibt, wie sie ist, und aktualisiert sich nie selbst. „Version prüfen“ sagt, wie du sie vergleichst.',
       copyNewer: 'Diese Version {now} ist neuer als deine Offline-Kopie {copy}.',
@@ -5978,6 +6006,9 @@ const A2P = (() => {
   if (TOOL.repo && !/^[\w.-]+\/[\w.-]+$/.test(TOOL.repo)) throw new Error(`tool-frame: repo "${TOOL.repo}" is not owner/name`);
   /* A saved copy (or the file opened from disk) never updates itself, and nothing leads back to it. */
   const asCopy = isCopy || location.protocol === 'file:';
+  /* "Check version" and "Offline check" inside the tool: a tool with releases, or one that says
+     selfCheck (no releases to name; its copies keep the link to the live tool). */
+  const selfCheck = !!TOOL.release || (!!TOOL.selfCheck && !asCopy);
   if (TOOL.home && !/^https:\/\/[^?#]+\/$/.test(TOOL.home)) throw new Error(`tool-frame: home "${TOOL.home}" is not an https address ending in /`);
   const t = (key, vars = {}) => (TXT[lang][key] ?? TXT.en[key]).replace(/\{(\w+)\}/g, (m, n) => (n in vars ? String(vars[n]) : n === 'name' ? TOOL.name : n === 'menu' ? menuName() : m));
   const urls = () => {
@@ -6054,7 +6085,7 @@ const A2P = (() => {
     renderExports();
     el('a2p-offline-text').textContent = t('offline');
     el('a2p-offline').hidden = !copyOn;
-    el('a2p-check').hidden = el('a2p-flight').hidden = !TOOL.release;
+    el('a2p-check').hidden = el('a2p-flight').hidden = !selfCheck;
     el('a2p-check-text').textContent = t('check');
     el('a2p-flight-text').textContent = t('flight');
     el('a2p-ask-q').textContent = t('ask');
@@ -6097,8 +6128,8 @@ const A2P = (() => {
     el('a2p-trust').textContent = t('trust');
     link('a2p-verify', t('verify'), u.verify);
     link('a2p-verify-off', t('verifyOff'), u.flight);
-    el('a2p-verify-off').hidden = !!TOOL.release;   // a release tool checks in its own dialog
-    el('a2p-i-oc').hidden = !TOOL.release;
+    el('a2p-verify-off').hidden = selfCheck;   // such a tool checks in its own dialog
+    el('a2p-i-oc').hidden = !selfCheck;
     el('a2p-i-oc').textContent = t('flight');
     renderOffline();
     link('a2p-i-licence', t('licence'), u.licence);
@@ -6108,6 +6139,10 @@ const A2P = (() => {
     el('a2p-i-version-h').textContent = t('version');
     renderVersion();
     link('a2p-licence', t('licence'), u.licence);
+    for (const id of ['a2p-source', 'a2p-i-source']) {   // the public repository, for a tool that names one
+      el(id).hidden = el(id).previousElementSibling.hidden = !TOOL.repo;
+      if (TOOL.repo) link(id, t('source'), `https://github.com/${TOOL.repo}`);
+    }
     const notice = TOOL.notice ? (TOOL.notice[lang] ?? TOOL.notice.en) : '';   // author notice (A2P_TOOL.notice)
     for (const id of ['a2p-notice', 'a2p-i-notice']) {
       el(id).hidden = !notice;
@@ -6165,7 +6200,7 @@ const A2P = (() => {
       tip(pill, t('pillTip'));
       foot.append(pill);
     }
-    const released = !!TOOL.release;
+    const released = selfCheck;
     el('a2p-version-check').hidden = !asCopy && !released;   // the footer keeps only the pill; the check lives where the pill leads
     el('a2p-i-check').hidden = released;
     el('a2p-i-panel').hidden = !released;
@@ -6704,15 +6739,16 @@ const A2P = (() => {
     el('a2p-vc-h').textContent = t('version');
     named('a2p-vc-x', 'close');
     slot('a2p-vc-verdict', Object.values(VC).map((x) => x.v), VC[vc.state].v);
-    slot('a2p-vc-detail', Object.keys(VC).map((k) => `vd_${k}`), `vd_${vc.state}`);
-    el('a2p-vc-release').textContent = t('vcRelease', { release });
+    const vd = (k) => (k === 'bad' && !TOOL.repo ? 'vd_badOwn' : `vd_${k}`);
+    slot('a2p-vc-detail', Object.keys(VC).map(vd), vd(vc.state));
+    el('a2p-vc-release').textContent = TOOL.release ? t('vcRelease', { release }) : t('versionShort', { version: TOOL.version || '…' });
     el('a2p-vc-sha').textContent = vc.sha || '·'.repeat(64);
     el('a2p-vc-sha').parentElement.hidden = asCopy;   // a file cannot carry its own checksum
     const gh = el('a2p-vc-gh');
     gh.hidden = !TOOL.repo;
     if (TOOL.repo) gh.href = `https://github.com/${TOOL.repo}/releases/tag/v${release}`;
     gh.setAttribute('aria-label', t('outside', { text: 'GitHub' }));
-    el('a2p-vc-note').textContent = t(asCopy ? 'vcNoteFile' : 'vcNote');
+    el('a2p-vc-note').textContent = t(asCopy ? 'vcNoteFile' : TOOL.repo ? 'vcNote' : 'vcNoteOwn');
     /* "Compare the checksum" only where one stands above (its room stays). */
     const none = !asCopy && !vc.sha && vc.state !== 'busy';
     el('a2p-vc-note').style.visibility = el('a2p-vc-sha').parentElement.style.visibility = none ? 'hidden' : 'visible';
@@ -6781,7 +6817,9 @@ const A2P = (() => {
     const done = { release: file.release, sha };
     if (held) return { state: 'held', ...done };
     if (found && found !== reg.active) return { state: 'newer', ...done };
-    if (found || file.release !== TOOL.release) return { state: 'reload', ...done };   // stored is newer than what is open
+    /* Stored is newer than what is open: a release tool names it; without releases the cache name does. */
+    const other = TOOL.release ? file.release !== TOOL.release : !!TOOL.version && !String(file.cache).endsWith(`-${TOOL.version}`);
+    if (found || other) return { state: 'reload', ...done };
     return { state: asked ? 'latest' : 'unknown', ...done };
   }
   async function openCheck(from) {
@@ -7902,6 +7940,7 @@ const EN = {
   "Öffentlicher Inhalt": "Public content",
   "Versteckter Inhalt": "Hidden content",
   "Versteckter Text": "Hidden text",
+  "Modus": "Mode",
   "Grenzen": "Limits",
   "Fragen": "Questions",
   "Wie sicher ist das?": "How secure is it?",
@@ -7971,9 +8010,6 @@ const EN = {
   "Aufnahme": "Audio",
   "An dich selbst schicken": "Send it to yourself",
   "Angekommenes einfügen": "Paste what arrived",
-  "probe-what-tip": "<p><b>The channel test measures what your route lets through.</b> You send yourself a probe, no password needed.</p><ul><li><b>Text</b> checks all five text carriers at once.</li><li><b>Picture, Audio, File</b> are test files: they show whether a file arrives unchanged.</li><li><b>Two devices</b> work too: send here, evaluate there.</li></ul><p><a href=\"#\" data-jump=\"about-probe\">More on the channel test</a></p>",
-  "probe-send-tip": "<p><b>To yourself,</b> via the route you will use later: the WhatsApp chat with yourself, Signal “Note to self”, a mail.</p><ul><li><b>Share</b> opens the share menu; <b>▾</b> copies or downloads.</li><li><b>Try files twice:</b> once as a photo or audio, once as a document.</li></ul>",
-  "probe-back-tip": "<p><b>What arrived comes back here.</b></p><ul><li><b>Text:</b> copy all of it and paste it.</li><li><b>File:</b> save it in the messenger, then choose or drop it. With the Android app: share → hushlock.</li><li><b>Result:</b> “arrives intact” means the carrier survives the route. Otherwise it says below what changed.</li></ul><p><a href=\"#\" data-jump=\"about-probe\">More on reading the result</a></p>",
   "Das, was auf der anderen Seite angekommen ist…": "What arrived on the other side…",
   "Schließen": "Close",
   "Wie weit der Schutz reicht": "How far the protection goes",
@@ -8092,6 +8128,9 @@ const EN = {
 };
 // Rich-Absätze (mit <b>/<a>): eigener kurzer Schlüssel, EN-HTML hier, DE aus dem Markup.
 const RICH_EN = {
+  "probe-what-tip": "<p><b>The channel test measures what your route lets through.</b> You send yourself a probe, no password needed.</p><ul><li><b>Text</b> checks all five text carriers at once.</li><li><b>Picture, Audio, File</b> are test files: they show whether a file arrives unchanged.</li><li><b>Two devices</b> work too: send here, evaluate there.</li></ul><p><a href=\"#\" data-jump=\"about-probe\">More on the channel test</a></p>",
+  "probe-send-tip": "<p><b>To yourself,</b> via the route you will use later: the WhatsApp chat with yourself, Signal “Note to self”, a mail.</p><ul><li><b>Share</b> opens the share menu; <b>▾</b> copies or downloads.</li><li><b>Try files twice:</b> once as a photo or audio, once as a document.</li></ul>",
+  "probe-back-tip": "<p><b>What arrived comes back here.</b></p><ul><li><b>Text:</b> copy all of it and paste it.</li><li><b>File:</b> save it in the messenger, then choose or drop it. With the Android app: share → hushlock.</li><li><b>Result:</b> “arrives intact” means the carrier survives the route. Otherwise it says below what changed.</li></ul><p><a href=\"#\" data-jump=\"about-probe\">More on reading the result</a></p>",
   "content-tip": "<p><b>The secret message:</b> a text, a file or an audio message.</p><ul><li><b>Encrypted</b> with your password (step 2).</li><li><b>Hidden</b> in the carrier (step 3).</li><li><b>Readable</b> only with the password; everyone else sees only the carrier.</li></ul>",
   "enc-result-tip": "<p><b>This is what you send</b> to the recipient.</p><ul><li><b>Big button:</b> shares it, otherwise it copies or downloads. <b>▾</b> shows the other ways.</li><li><b>Picture, recording, file:</b> always attach as a document or ZIP, never as a photo or voice message. Otherwise the message is gone.</li><li><b>The password</b> goes another way.</li></ul><p><a href=\"#\" data-jump=\"about-send\">More on sending</a></p>",
   "link-lead": "<p><b>Explains the principle to the recipient:</b> where to find hushlock and how to decrypt. Sending it once beforehand is enough.</p><ul><li><b>The QR code</b> opens hushlock right at Decrypt.</li><li><b>The text</b> can be edited; once it is empty, <b>Standard text</b> brings the template back.</li><li><b>The message</b> comes from step 4 (easiest: <b>Link &amp; QR</b>), the password another way.</li></ul>",

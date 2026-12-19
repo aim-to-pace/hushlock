@@ -3,6 +3,18 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.19.4 · source code link, a readable page without JavaScript
+
+No change to the cryptography, the message format or stored data.
+
+- A **Source code** link to this repository stands beside **Licence**, under the page and in ⓘ → Legal.
+  Nothing is loaded from there unless you tap it.
+- Without JavaScript the page no longer shows a form that does nothing: it says in a few lines what
+  hushlock is and why it needs JavaScript, with the link to the source code.
+- "Back hushlock" is now "Support hushlock".
+- The mode switch has its English name in the English interface.
+- The three help texts of the channel test were shown in German in the English interface; they are English now.
+
 ## 2026.12.19.3 · the hushlock sign in the QR codes
 
 No change to the cryptography or the message format: everything written with an earlier version still
