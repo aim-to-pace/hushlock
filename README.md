@@ -2,6 +2,8 @@
 
 Encrypt short messages and files in the browser: offline, on the device, in a single HTML file.
 
+<img src="docs/hushlock-demo.gif" width="440" alt="Screen recording of hushlock: a short message and a password go in and come out as one emoji. Pasted under Decrypt with the same password, that emoji turns back into the message.">
+
 **Use it:** <https://aim-to-pace.ai/hushlock/> · **Check a file:** <https://aim-to-pace.ai/tools/verify/#hushlock>
 
 hushlock is for secrets that have to travel through channels you do not fully trust: a password, an
