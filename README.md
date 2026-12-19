@@ -32,6 +32,7 @@ analytics.
 | `SHA256SUMS` | SHA-256 of `hushlock.html` for this release. |
 | `CHANGELOG.md` | What changed, release by release. |
 | `LICENSE`, `ADDITIONAL-TERMS.md` | AGPL-3.0-only plus the additional terms under its section 7. |
+| `.github/workflows/release.yml` | Creates the GitHub release from a version tag, after checking the file against `SHA256SUMS`. |
 
 Development happens in a private repository. This one receives each release by hand, with a curated
 changelog. Every release on GitHub carries `hushlock.html` and `SHA256SUMS` as files.

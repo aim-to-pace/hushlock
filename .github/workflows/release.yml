@@ -1,0 +1,35 @@
+# Creates the GitHub release for a pushed version tag, with hushlock.html and SHA256SUMS attached.
+# It refuses when the file does not match its checksum or the changelog has no entry for the version.
+# No third-party actions: git, sha256sum and gh are part of the runner.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release, for example v2026.12.19
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the file and create the release
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          git clone --quiet --depth 1 --branch "$TAG" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" src
+          cd src
+          sha256sum --check --strict SHA256SUMS
+          awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md | sed '/./,$!d' > ../notes.md
+          grep -q . ../notes.md || { echo "CHANGELOG.md has no entry for $version" >&2; exit 1; }
+          gh release create "$TAG" hushlock.html SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "hushlock $version" --notes-file ../notes.md
