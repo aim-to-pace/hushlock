@@ -54,6 +54,12 @@ The live page is the same file. While it carries the current release, its bytes 
 curl -s https://aim-to-pace.ai/hushlock/ | sha256sum
 ```
 
+In the tool, **Offline → Check version** opens that page with the release the running copy belongs to. The
+page then hashes the copy your browser has stored and says whether it is the latest release and
+unchanged. That is a convenience, not a proof: it comes from the same site as the tool, so compare the
+checksum it shows with `SHA256SUMS` here. The tool itself cannot ask, its scripts may not open any
+connection.
+
 Only the file itself matches, byte for byte:
 
 - **A browser's "Save page as…"** may rewrite the HTML. Download the file from the release instead.
@@ -112,8 +118,10 @@ You may use, study, change and pass on hushlock, also for money, as long as you 
 your version available under the same licence; that also applies when you offer a modified version
 over a network, as a website for example.
 
-Third-party code inside the file keeps its own licence: jsQR 1.4.0 (Apache-2.0, modified) and one
-Feather icon path (MIT). Their full notices are in the file, in the element with `id="licenses"`.
+Third-party parts inside the file keep their own licence: jsQR 1.4.0 (Apache-2.0, modified) and the
+interface icons from Lucide 1.94.0 (ISC; some of them derive from Feather, MIT). Their full notices are
+in the file, in the element with `id="licenses"`. The hushlock mark is not part of any icon set (see
+*Name* above).
 
 ## Issues, no pull requests
 

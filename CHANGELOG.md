@@ -3,6 +3,22 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.19 · check the version, icons with one source
+
+No change to the cryptography or the message format: everything written with an earlier version still
+opens, and the other way round.
+
+- New menu **Offline** in place of an empty "Export": *Check version*, and *Install as app* where the
+  browser offers it. The check opens <https://aim-to-pace.ai/tools/verify/#hushlock> with the release
+  number after the `#` (never sent to a server); that page compares the stored copy with the published
+  checksums. hushlock itself still opens no connection.
+- The file now names the release it belongs to (ⓘ → Version).
+- Cover text: the suggested text was too short for almost every message, so the carrier asked for more
+  right away. It now grows and shrinks with the message. Text of your own is never touched.
+- All interface icons come from Lucide 1.94.0 (ISC, partly MIT); the full licence text is in the file.
+- Service worker of the website version: a new version no longer picks up old icons from the browser's
+  cache.
+
 ## 2026.12.18 · first public release
 
 First public release of hushlock as it runs at <https://aim-to-pace.ai/hushlock/>;

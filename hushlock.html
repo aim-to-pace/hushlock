@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wD/znTZV+z+/Me87dk6VDjwQJJ4hGUJlznmuKMVOsJA=' 'sha256-rf3GMbn1YzZoQokLdDJZz3xAatvybMx9vuunM9jb9+M=' 'sha256-LYrB6WaKb9EwnSfaqVhiT2X7doitKEAscjmKYTNzXxM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+SAY8KiII4SvfFccnd9gn7ABNBXbcJQQNLBYR8vEDQ=' 'sha256-Cmv1DKDQdg+Pq8wY9UszfZDMHDflvMdzCEjuUcbrjwc=' 'sha256-T/0TwUrQNKvqZbR8LWS+UQukYmFFZxSfPtpL8JVvfMc='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -833,12 +833,15 @@ html { scrollbar-gutter: stable; }   /* the scrollbar's room is always reserved:
 }
 .a2p-exp:hover { filter: brightness(1.08); }
 .a2p-exp .a2p-chev { inline-size: 16px; block-size: 16px; }
+.a2p-exp:disabled { opacity: .45; filter: none; cursor: default; }   /* nothing in the menu: the button keeps its place and does not open */
+.a2p-exp[data-own] > svg:first-child { display: none; }   /* a label of the tool's own (A2P_TOOL.menu): no arrow, it would say "export" */
 @media (max-width: 559px) {
   .a2p-bar { padding: 0 8px 0 12px; }
-  .a2p-site, .a2p-exp .a2p-chev { display: none; }
-  .a2p-exp { padding: 0; inline-size: 40px; justify-content: center; }
-  #a2p-exp-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .a2p-site, .a2p-exp:not([data-own]) .a2p-chev { display: none; }
+  .a2p-exp:not([data-own]) { padding: 0; inline-size: 40px; justify-content: center; }
+  .a2p-exp:not([data-own]) #a2p-exp-text { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+@media (max-width: 359px) { .a2p-exp .a2p-chev { display: none; } }   /* the tool's name needs the room */
 /* menus (language, export): popovers under their button, right-aligned to it */
 .a2p-menu {
   position: fixed; inset: auto; margin: 0; box-sizing: border-box;
@@ -956,12 +959,12 @@ html { scrollbar-gutter: stable; }   /* the scrollbar's room is always reserved:
 /* context help: a round "?" button; the popup and the short tip lie in the top layer (UX-01) */
 .a2p-help {
   position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
-  inline-size: 28px; block-size: 28px; padding: 0; box-sizing: border-box; border: 1px solid var(--a2p-line, GrayText);
+  inline-size: 28px; block-size: 28px; padding: 0; box-sizing: border-box; border: 0;   /* the icon brings the circle */
   border-radius: 50%; background: transparent; color: var(--a2p-muted, inherit); cursor: pointer;
 }
 .a2p-help::after { content: ""; position: absolute; inset: -8px; }   /* 44 px to hit, 28 px to see (UX-06) */
-.a2p-help svg { inline-size: 16px; block-size: 16px; }
-.a2p-help:hover, .a2p-help[aria-expanded="true"] { color: var(--a2p-fg, inherit); border-color: var(--a2p-muted, currentColor); }
+.a2p-help svg { inline-size: 24px; block-size: 24px; }
+.a2p-help:hover, .a2p-help[aria-expanded="true"] { color: var(--a2p-fg, inherit); }
 .a2p-help[aria-expanded="true"] { background: color-mix(in srgb, var(--a2p-accent, Highlight) 16%, transparent); }
 .a2p-pop, .a2p-tip {
   position: fixed; inset: auto; margin: 0; box-sizing: border-box; border: 1px solid var(--a2p-line, GrayText);
@@ -987,13 +990,20 @@ html { scrollbar-gutter: stable; }   /* the scrollbar's room is always reserved:
 .a2p-by img { inline-size: 23px; block-size: 28px; }
 .a2p-ver { flex-wrap: wrap; align-items: center; column-gap: 6px; padding-block: 2px 16px; font-variant-numeric: tabular-nums; }
 .a2p-ver .a2p-link { display: inline-flex; align-items: center; min-block-size: 32px; }
+/* the version pill: hash and build date, a button to Info → Version */
+.a2p-pill {
+  display: inline-flex; align-items: center; min-block-size: 32px; padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--a2p-line, GrayText); border-radius: 999px; background: transparent;
+  color: var(--a2p-muted, inherit); font: inherit; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+}
+.a2p-pill:hover { color: var(--a2p-fg, inherit); border-color: var(--a2p-muted, currentColor); }
 a.a2p-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .a2p-addr:focus-visible, .a2p-ic:focus-visible, .a2p-exp:focus-visible, .a2p-link:focus-visible,
-.a2p-act:focus-visible, .a2p-btn:focus-visible, .a2p-toc button:focus-visible, .a2p-check input:focus-visible, .a2p-help:focus-visible {
+.a2p-act:focus-visible, .a2p-btn:focus-visible, .a2p-pill:focus-visible, .a2p-toc button:focus-visible, .a2p-check input:focus-visible, .a2p-help:focus-visible {
   outline: 3px solid var(--a2p-accent, Highlight); outline-offset: 2px;
 }
 @media (pointer: coarse) {
-  .a2p-ic, .a2p-mi, .a2p-btn, .a2p-check, .a2p-row > *, .a2p-legal > *, .a2p-notice > a, .a2p-by, .a2p-ver .a2p-link { min-block-size: 44px; }
+  .a2p-ic, .a2p-mi, .a2p-btn, .a2p-check, .a2p-row > *, .a2p-legal > *, .a2p-notice > a, .a2p-by, .a2p-ver .a2p-link, .a2p-pill { min-block-size: 44px; }
   .a2p-ic { min-inline-size: 44px; }
 }
 @media print { .a2p-bar, .a2p-legal, .a2p-foot, .a2p-toast, .a2p-upd-bar, .a2p-menu, .a2p-pop, .a2p-tip, .a2p-help { display: none !important; } }
@@ -1005,10 +1015,10 @@ a.a2p-btn { display: inline-flex; align-items: center; text-decoration: none; }
 <header class="a2p-bar" id="a2p-bar">
   <a class="a2p-addr" id="a2p-addr" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer"><span class="a2p-site">aim-to-pace.ai /</span><h1 class="a2p-name" id="a2p-name">Tool</h1></a>
   <span class="a2p-gap"></span>
-  <button class="a2p-ic" id="a2p-lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" popovertarget="a2p-lang-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span id="a2p-lang-code">EN</span></button>
-  <button class="a2p-ic" id="a2p-set-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <button class="a2p-ic" id="a2p-info-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-  <button class="a2p-exp" id="a2p-exp-btn" type="button" aria-haspopup="menu" aria-expanded="false" popovertarget="a2p-exp-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="a2p-exp-text">Export</span><svg class="a2p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <button class="a2p-ic" id="a2p-lang-btn" type="button" aria-haspopup="menu" aria-expanded="false" popovertarget="a2p-lang-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></svg><span id="a2p-lang-code">EN</span></button>
+  <button class="a2p-ic" id="a2p-set-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"/></svg></button>
+  <button class="a2p-ic" id="a2p-info-btn" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM12 16v-4M12 8h.01"/></svg></button>
+  <button class="a2p-exp" id="a2p-exp-btn" type="button" aria-haspopup="menu" aria-expanded="false" popovertarget="a2p-exp-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg><span id="a2p-exp-text">Export</span><svg class="a2p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
 </header>
 <div class="a2p-menu" id="a2p-lang-menu" popover role="menu" aria-label="Language">
   <button class="a2p-mi" type="button" role="menuitemradio" aria-checked="true" data-lang="en" lang="en">English</button>
@@ -1017,13 +1027,14 @@ a.a2p-btn { display: inline-flex; align-items: center; text-decoration: none; }
 <div class="a2p-menu" id="a2p-exp-menu" popover role="menu" aria-label="Export">
   <div id="a2p-exp-tool" role="none"></div>
   <div class="a2p-msep" id="a2p-exp-sep" role="separator" hidden></div>
-  <button class="a2p-mi" type="button" role="menuitem" id="a2p-offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M10 13l-2 2 2 2M14 13l2 2-2 2"/></svg><span id="a2p-offline-text">Offline copy (HTML)</span></button>
-  <button class="a2p-mi" type="button" role="menuitem" id="a2p-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 6v8M9 11l3 3 3-3M11 18h2"/></svg><span id="a2p-install-text">Install as app</span></button>
+  <button class="a2p-mi" type="button" role="menuitem" id="a2p-offline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 12.5 8 15l2 2.5M14 12.5l2 2.5-2 2.5"/></svg><span id="a2p-offline-text">Offline copy (HTML)</span></button>
+  <a class="a2p-mi" role="menuitem" id="a2p-check" href="https://aim-to-pace.ai/tools/verify/" target="_blank" rel="noopener noreferrer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"/></svg><span id="a2p-check-text">Check version</span></a>
+  <button class="a2p-mi" type="button" role="menuitem" id="a2p-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13V7M15 10l-3 3-3-3M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM12 17v4M8 21h8"/></svg><span id="a2p-install-text">Install as app</span></button>
   <div class="a2p-msep" id="a2p-ask-sep" role="separator" hidden></div>
   <a class="a2p-mi a2p-ask" role="menuitem" id="a2p-ask" href="https://aim-to-pace.ai/support/" target="_blank" rel="noopener noreferrer" hidden><span><span class="a2p-ask-q" id="a2p-ask-q">Did this tool help you?</span> <span class="a2p-ask-l" id="a2p-ask-l">Back this tool</span></span></a>
 </div>
 <dialog class="a2p-sheet a2p-side" id="a2p-set" aria-labelledby="a2p-set-h">
-  <div class="a2p-sheet-head"><h2 id="a2p-set-h">Settings</h2><button class="a2p-ic" type="button" data-a2p-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="a2p-sheet-head"><h2 id="a2p-set-h">Settings</h2><button class="a2p-ic" type="button" data-a2p-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="a2p-sheet-body">
     <div id="a2p-set-tool"></div>
     <section class="a2p-sec" aria-labelledby="a2p-set-frame-h">
@@ -1049,7 +1060,7 @@ a.a2p-btn { display: inline-flex; align-items: center; text-decoration: none; }
   </div>
 </dialog>
 <dialog class="a2p-sheet a2p-modal" id="a2p-info" aria-labelledby="a2p-info-h">
-  <div class="a2p-sheet-head"><h2 id="a2p-info-h">About</h2><button class="a2p-ic" type="button" data-a2p-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="a2p-sheet-head"><h2 id="a2p-info-h">About</h2><button class="a2p-ic" type="button" data-a2p-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="a2p-info-grid">
     <nav class="a2p-toc" id="a2p-toc" aria-label="Contents">
       <div class="a2p-toc-list" id="a2p-toc-list"></div>
@@ -1093,12 +1104,13 @@ a.a2p-btn { display: inline-flex; align-items: center; text-decoration: none; }
       <section id="a2p-i-version" aria-labelledby="a2p-i-version-h">
         <h2 id="a2p-i-version-h">Version</h2>
         <p id="a2p-version"></p>
+        <p id="a2p-version-check" hidden><a class="a2p-link" id="a2p-i-check" href="https://aim-to-pace.ai/tools/" target="_blank" rel="noopener noreferrer">Check for a new version</a></p>
       </section>
     </div>
   </div>
 </dialog>
 <div class="a2p-toast" id="a2p-toast" popover="manual" role="status" aria-live="polite"></div>
-<div class="a2p-toast a2p-upd-bar" id="a2p-upd-bar" popover="manual" role="status" aria-live="polite"><span id="a2p-upd-bar-text"></span><button class="a2p-btn" type="button" id="a2p-upd-bar-go"></button><button class="a2p-ic" type="button" id="a2p-upd-bar-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="a2p-toast a2p-upd-bar" id="a2p-upd-bar" popover="manual" role="status" aria-live="polite"><span id="a2p-upd-bar-text"></span><button class="a2p-btn" type="button" id="a2p-upd-bar-go"></button><button class="a2p-ic" type="button" id="a2p-upd-bar-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
 <div class="a2p-pop" id="a2p-pop" popover="manual" role="note" aria-live="polite"></div>
 <div class="a2p-tip" id="a2p-tip" popover="manual" role="tooltip"></div>
 <!-- /WIDGET tool-frame -->
@@ -4970,17 +4982,18 @@ const A2P_QR = (() => {
 // WIDGET file-drop v4 · js
 const A2P_FileDrop = (() => {
   const NS = 'http://www.w3.org/2000/svg';
+  /* drawings: the kit's icon set (kit/icons/icon-set.html), Lucide; its licence travels with the tool */
   const ICON = {
-    upload: 'M12 16V4M7 9l5-5 5 5M5 20h14',
-    camera: 'M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
-    paste: 'M9 3.5h6v4H9zM9 5.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11a2 2 0 0 0-2-2h-3',
-    clear: 'M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3',
-    video: 'M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l5-3v10l-5-3',
-    play: 'M7 4l13 8-13 8z',
-    image: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM21 16l-5-5-9 9M9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4',
-    audio: 'M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
-    zip: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M11 5h1M11 8h1M11 11h1M10.5 14h2v3h-2z',
-    file: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
+    upload: 'M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
+    camera: 'M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z',
+    paste: 'M12 14h8M16 4h2a2 2 0 0 1 2 2v2.37M17 17l3-3-3-3M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z',
+    clear: 'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+    video: 'M16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z',
+    play: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z',
+    image: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
+    audio: 'M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z',
+    zip: 'M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5M14 2v5a1 1 0 0 0 1 1h5M8 12v-1M8 18v-2M8 7V6M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z',
+    file: 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8',
   };
   const svg = (d) => {
     const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
@@ -5168,7 +5181,7 @@ const A2P_FileDrop = (() => {
 // WIDGET emoji-pick v1 · js
 const A2P_EmojiPick = (() => {
   const NS = 'http://www.w3.org/2000/svg';
-  const MORE = 'M12 21a9 9 0 1 1 9-9M8.5 14.5a4.5 4.5 0 0 0 6 .9M9 9.5h.01M15 9.5h.01M19 15v6M16 18h6';
+  const MORE = 'M13.267 2.08a10 10 0 1 0 8.653 8.653M15 10V9M16 5h6M16.472 15a6 6 0 0 1-8.943 0M19 2v6M9 10V9';   // emoji-more of kit/icons/icon-set.html (Lucide; its licence travels with the tool)
   const el = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
@@ -5273,10 +5286,11 @@ const A2P_EmojiPick = (() => {
 // WIDGET audio-rec v2 · js
 const A2P_AudioRec = (() => {
   const NS = 'http://www.w3.org/2000/svg';
+  /* drawings: the kit's icon set (kit/icons/icon-set.html), Lucide; its licence travels with the tool */
   const ICON = {
-    play: 'M7 4l13 8-13 8z',
-    pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
-    clear: 'M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3',
+    play: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z',
+    pause: 'M15 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1zM6 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1z',
+    clear: 'M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
   };
   const svg = (d) => {
     const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
@@ -5692,6 +5706,10 @@ const A2P_TOOL = {
   // No offline copy (Andreas, 2026-12-18): a copy made in the browser is never byte-identical with the
   // release file, so its SHA-256 could not be checked. Offline use = the installed app (offline module).
   offlineCopy: false,
+  // The release this file is. "Check version" (menu and ⓘ → Version) opens the check on aim-to-pace.ai with it;
+  // this page itself makes no request. Both lines change with every release, scripts/hushlock-release.mjs checks them.
+  release: '2026.12.19', built: '2026-12-19',
+  menu: { en: 'Offline', de: 'Offline' },   // not "Export": results leave in step 4 (Andreas, 2026-12-18)
   pwa: { sw: 'sw.js' },           // offline module of the frame: installable, ⚙ → Updates
 };
 // WIDGET tool-frame v2 · js
@@ -5718,7 +5736,7 @@ const A2P = (() => {
       isCopy: 'This already is the offline copy. Pass the file on as it is.',
       offlineFail: 'The offline copy did not work here. Save it from aim-to-pace.ai.',
       ask: 'Did {name} help you?', give: 'Back {name}', by: 'by aim-to-pace', byLabel: 'aim-to-pace.ai: all tools (opens in a new tab)', close: 'Close',
-      thisTool: 'This tool', askOn: 'Show the hint “Back {name}”', askNote: 'Once per visit after something worked, and in the Export menu.',
+      thisTool: 'This tool', askOn: 'Show the hint “Back {name}”', askNote: 'Once per visit after something worked, and in the {menu} menu.',
       wipe: 'Reset', wipeSure: 'Click again to reset',
       wipeNote: 'Starts the tool afresh: empties every field and chosen file and deletes what it keeps in this browser. Your downloads stay.',
       help: 'Help',
@@ -5733,19 +5751,22 @@ const A2P = (() => {
       instIos: '{name} as an app: tap Share at the bottom, then “Add to Home Screen”.',
       instDone: '{name} is installed.',
       offTab: 'In the browser: after the first visit this tool opens without internet, too.',
-      offApp: 'As an app: Export → Install as app, or from the browser (Chrome: the icon on the right of the address bar; iPhone: Share → “Add to Home Screen”). It updates itself, automatically or only when you agree (⚙ → Updates). Only the tool itself is downloaded; nothing of yours is sent.',
+      offApp: 'As an app: {menu} → Install as app, or from the browser (Chrome: the icon on the right of the address bar; iPhone: Share → “Add to Home Screen”). It updates itself, automatically or only when you agree (⚙ → Updates). Only the tool itself is downloaded; nothing of yours is sent.',
       offFrozen: 'The file never changes.',
       about: 'About {name}', toc: 'Contents', support: 'Share & more', share: 'Share', copied: 'Link copied',
       offH: 'Offline copy',
-      offWhat: 'Export → Offline copy (HTML) saves this tool as a single HTML file. Open it with a double-click: it runs in any browser, without internet, even if this website is gone one day. You may pass it on as it is.',
+      offWhat: '{menu} → Offline copy (HTML) saves this tool as a single HTML file. Open it with a double-click: it runs in any browser, without internet, even if this website is gone one day. You may pass it on as it is.',
       offState: 'What you saved in this browser does not travel with it: the copy starts fresh.',
       offLegal: 'The copy keeps the licence. The legal notice and privacy page of the website are left out, because the copy no longer comes from the website.',
       more: 'More tools', legal: 'Legal', trust: 'No account, no tracking. This tool sends nothing from you.',
       verify: 'Verify it yourself', verifyOff: 'Check that it really runs offline',
       licence: 'Licence', third: 'Third-party licences', imprint: 'Legal notice', privacy: 'Privacy',
-      version: 'Version', versionLine: '{name} {version} · tool frame v2', versionFoot: '{name} {version}',
-      versionLineCopy: '{name} {version} (offline copy) · tool frame v2', versionFootCopy: '{name} {version} (offline copy)',
+      version: 'Version', versionLine: '{name} {version}', versionLineCopy: '{name} {version} (offline copy)', versionFrame: 'tool frame v2',
+      built: 'built {date}', pill: 'Version {version}', pillCopy: 'Offline copy {version}', pillTip: 'Version details in Info',
+      months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
       copyH: 'Offline copy', copyCheck: 'Check for a new version',
+      check: 'Check version', checkNet: 'Checking the version needs internet.', release: 'release {release}',
+      copyNoteRel: 'This file stays as it is and never updates itself. The link opens the version check on aim-to-pace.ai.',
       copyNewer: 'This version {now} is newer than your offline copy {copy}.',
       copySame: 'Your offline copy {copy} is up to date.',
       copyNote: 'This file stays as it is and never updates itself. The link opens the current tool on aim-to-pace.ai; its version is at the bottom of the page.',
@@ -5758,7 +5779,7 @@ const A2P = (() => {
       isCopy: 'Das ist schon die Offline-Kopie. Gib die Datei einfach so weiter.',
       offlineFail: 'Die Offline-Kopie ging hier nicht. Speichere sie auf aim-to-pace.ai.',
       ask: 'Hat dir {name} geholfen?', give: '{name} unterstützen', by: 'by aim-to-pace', byLabel: 'aim-to-pace.ai: alle Tools (öffnet in einem neuen Tab)', close: 'Schließen',
-      thisTool: 'Dieses Tool', askOn: 'Hinweis „{name} unterstützen“ zeigen', askNote: 'Einmal pro Besuch, wenn etwas geklappt hat, und im Export-Menü.',
+      thisTool: 'Dieses Tool', askOn: 'Hinweis „{name} unterstützen“ zeigen', askNote: 'Einmal pro Besuch, wenn etwas geklappt hat, und im {menu}-Menü.',
       wipe: 'Zurücksetzen', wipeSure: 'Zum Zurücksetzen nochmal klicken',
       wipeNote: 'Startet das Tool frisch: leert alle Felder und gewählten Dateien und löscht, was es in diesem Browser speichert. Deine Downloads bleiben.',
       help: 'Hilfe',
@@ -5773,19 +5794,22 @@ const A2P = (() => {
       instIos: '{name} als App: unten auf Teilen, dann „Zum Home-Bildschirm“.',
       instDone: '{name} ist installiert.',
       offTab: 'Im Browser: Nach dem ersten Besuch öffnet sich das Tool auch ohne Internet.',
-      offApp: 'Als App: Export → Als App installieren, oder über den Browser (Chrome: das Symbol rechts in der Adresszeile; iPhone: Teilen → „Zum Home-Bildschirm“). Sie aktualisiert sich selbst, automatisch oder erst nach deiner Zustimmung (⚙ → Updates). Geladen wird nur das Tool selbst; von dir geht nichts mit.',
+      offApp: 'Als App: {menu} → Als App installieren, oder über den Browser (Chrome: das Symbol rechts in der Adresszeile; iPhone: Teilen → „Zum Home-Bildschirm“). Sie aktualisiert sich selbst, automatisch oder erst nach deiner Zustimmung (⚙ → Updates). Geladen wird nur das Tool selbst; von dir geht nichts mit.',
       offFrozen: 'Die Datei ändert sich nie.',
       about: 'Über {name}', toc: 'Inhalt', support: 'Teilen & mehr', share: 'Teilen', copied: 'Link kopiert',
       offH: 'Offline-Kopie',
-      offWhat: 'Export → Offline-Kopie (HTML) speichert dieses Tool als eine einzige HTML-Datei. Per Doppelklick öffnet sie sich in jedem Browser und läuft ohne Internet, auch wenn es diese Website eines Tages nicht mehr gibt. Du darfst sie unverändert weitergeben.',
+      offWhat: '{menu} → Offline-Kopie (HTML) speichert dieses Tool als eine einzige HTML-Datei. Per Doppelklick öffnet sie sich in jedem Browser und läuft ohne Internet, auch wenn es diese Website eines Tages nicht mehr gibt. Du darfst sie unverändert weitergeben.',
       offState: 'Was du in diesem Browser gespeichert hast, kommt nicht mit: Die Kopie startet frisch.',
       offLegal: 'Die Kopie behält die Lizenz. Impressum und Datenschutz der Website fehlen darin, weil die Kopie nicht mehr von der Website kommt.',
       more: 'Mehr Tools', legal: 'Rechtliches', trust: 'Kein Account, kein Tracking. Dieses Tool sendet nichts von dir.',
       verify: 'Selbst nachprüfen', verifyOff: 'Prüfen, dass es wirklich offline läuft',
       licence: 'Lizenz', third: 'Lizenzen Dritter', imprint: 'Impressum', privacy: 'Datenschutz',
-      version: 'Version', versionLine: '{name} {version} · Tool-Rahmen v2', versionFoot: '{name} {version}',
-      versionLineCopy: '{name} {version} (Offline-Kopie) · Tool-Rahmen v2', versionFootCopy: '{name} {version} (Offline-Kopie)',
+      version: 'Version', versionLine: '{name} {version}', versionLineCopy: '{name} {version} (Offline-Kopie)', versionFrame: 'Tool-Rahmen v2',
+      built: 'gebaut {date}', pill: 'Version {version}', pillCopy: 'Offline-Kopie {version}', pillTip: 'Details zur Version in Info',
+      months: 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez',
       copyH: 'Offline-Kopie', copyCheck: 'Auf neue Version prüfen',
+      check: 'Version prüfen', checkNet: 'Die Version zu prüfen braucht Internet.', release: 'Release {release}',
+      copyNoteRel: 'Diese Datei bleibt, wie sie ist, und aktualisiert sich nie selbst. Der Link öffnet die Versionsprüfung auf aim-to-pace.ai.',
       copyNewer: 'Diese Version {now} ist neuer als deine Offline-Kopie {copy}.',
       copySame: 'Deine Offline-Kopie {copy} ist aktuell.',
       copyNote: 'Diese Datei bleibt, wie sie ist, und aktualisiert sich nie selbst. Der Link öffnet das aktuelle Tool auf aim-to-pace.ai; seine Version steht unten auf der Seite.',
@@ -5797,6 +5821,7 @@ const A2P = (() => {
   const known = (v) => (LANGS.includes(v) ? v : null);
   const el = (id) => document.getElementById(id);
   const isCopy = document.documentElement.hasAttribute('data-a2p-copy');
+  if (isCopy && !TOOL.version) TOOL.version = document.documentElement.dataset.a2pVersion || '';   // the version the copy was made from
   const copyOn = TOOL.offlineCopy !== false;   // opt-out: no "Offline copy (HTML)" in Export, no copy text in ⓘ
   function resolve() {
     let fromUrl = null;
@@ -5810,7 +5835,12 @@ const A2P = (() => {
   const listeners = [], setListeners = [];
   let toolExports = [];
   let didExport = false;
-  const t = (key, vars = {}) => (TXT[lang][key] ?? TXT.en[key]).replace(/\{(\w+)\}/g, (m, n) => (n in vars ? String(vars[n]) : n === 'name' ? TOOL.name : m));
+  /* The menu button: "Export", or the tool's own word (A2P_TOOL.menu {en, de}); texts that name the menu follow. */
+  const menuName = () => (TOOL.menu ? (TOOL.menu[lang] ?? TOOL.menu.en) : TXT[lang].exp);
+  /* A tool with published releases (A2P_TOOL.release = 'YYYY.MM.DD', the release this file belongs to):
+     "Check version" in the menu and in ⓘ → Version opens the check on aim-to-pace.ai. */
+  if (TOOL.release && !/^\d{4}\.\d{2}\.\d{2}(\.\d+)?$/.test(TOOL.release)) throw new Error(`tool-frame: release "${TOOL.release}" is not YYYY.MM.DD`);
+  const t = (key, vars = {}) => (TXT[lang][key] ?? TXT.en[key]).replace(/\{(\w+)\}/g, (m, n) => (n in vars ? String(vars[n]) : n === 'name' ? TOOL.name : n === 'menu' ? menuName() : m));
   const urls = () => {
     const de = lang === 'de';
     return {
@@ -5834,7 +5864,19 @@ const A2P = (() => {
   }
   function named(id, key) { const b = el(id); b.setAttribute('aria-label', t(key)); b.title = t(key); }
   const askHidden = () => read(HIDE_KEY) === '1';
-  const showAsk = () => { el('a2p-ask').hidden = el('a2p-ask-sep').hidden = !didExport || askHidden(); };
+  const showAsk = () => {
+    el('a2p-ask').hidden = !didExport || askHidden();
+    tidyMenu();
+  };
+  /* An empty menu never opens: with no entry the button is off and keeps its place. An entry that
+     comes late (install) is added below the ones already there, so none of them moves. */
+  function tidyMenu() {
+    const list = items(el('a2p-exp-menu')), own = toolExports.length, ask = el('a2p-ask').hidden ? 0 : 1;
+    el('a2p-exp-sep').hidden = !own || list.length === own + ask;   // a line only between two things
+    el('a2p-ask-sep').hidden = !ask || list.length === ask;
+    el('a2p-exp-btn').disabled = !list.length;
+    if (!list.length) closeMenu('a2p-exp-menu');
+  }
 
   /* ---------- render: every text and address of the frame in the current language ---------- */
   let shareFailed = false;
@@ -5849,7 +5891,7 @@ const A2P = (() => {
       b.addEventListener('click', () => { closeMenu('a2p-exp-menu'); x.run(); });
       return b;
     }));
-    el('a2p-exp-sep').hidden = toolExports.length === 0;
+    tidyMenu();
   }
   function render() {
     document.documentElement.lang = lang;
@@ -5864,11 +5906,14 @@ const A2P = (() => {
     for (const b of el('a2p-lang-menu').querySelectorAll('[data-lang]')) b.setAttribute('aria-checked', String(b.dataset.lang === lang));
     named('a2p-set-btn', 'settings');
     named('a2p-info-btn', 'info');
-    el('a2p-exp-text').textContent = t('exp');
-    el('a2p-exp-menu').setAttribute('aria-label', t('exp'));
+    el('a2p-exp-text').textContent = menuName();
+    el('a2p-exp-btn').toggleAttribute('data-own', !!TOOL.menu);
+    el('a2p-exp-menu').setAttribute('aria-label', menuName());
     renderExports();
     el('a2p-offline-text').textContent = t('offline');
     el('a2p-offline').hidden = !copyOn;
+    el('a2p-check').hidden = !TOOL.release;
+    if (TOOL.release) { el('a2p-check-text').textContent = t('check'); el('a2p-check').href = checkHref(); el('a2p-check').setAttribute('aria-label', t('newTab', { text: t('check') })); }
     el('a2p-ask-q').textContent = t('ask');
     el('a2p-ask-l').textContent = t('give');
     el('a2p-ask').href = u.support;
@@ -5944,30 +5989,50 @@ const A2P = (() => {
      version and links the live tool, in the footer and in ⚙. A link, not a request: the copy
      asks nothing by itself. */
   const asCopy = isCopy || location.protocol === 'file:';
+  /* The build date: A2P_TOOL.built, else <html data-built> from the site build; ISO in, dd MMM yyyy
+     out (decided by the person 18 Dec 2026, for every date). A wrong value is said in the console
+     and left out, never guessed. */
+  const builtIso = () => {
+    const b = TOOL.built || document.documentElement.dataset.built || '';
+    if (!b) return '';
+    if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(b)) return b;
+    console.error(`tool-frame: build date "${b}" is not YYYY-MM-DD`);
+    return '';
+  };
+  const dayMonthYear = (iso) => [iso.slice(8), t('months').split(' ')[Number(iso.slice(5, 7)) - 1], iso.slice(0, 4)].join('\u00a0');   // never broken apart
+  let pill = null;   // one element for the life of the page, so focus can come back to it
   function renderVersion() {
-    const v = TOOL.version || '';
-    el('a2p-version').textContent = t(asCopy ? 'versionLineCopy' : 'versionLine', { name: TOOL.name, version: v }).replace(/\s{2,}/g, ' ');
+    const v = TOOL.version || '', iso = builtIso(), date = iso ? dayMonthYear(iso) : '';
+    el('a2p-version').textContent = [t(asCopy ? 'versionLineCopy' : 'versionLine', { name: TOOL.name, version: v }).replace(/\s{2,}/g, ' ').trim(),
+      date && t('built', { date }), TOOL.release && t('release', { release: TOOL.release }), TOOL.versionNote, t('versionFrame')].filter(Boolean).join(' · ');
     const foot = el('a2p-foot-ver');   // under the legal line, centred: the standard place
-    foot.hidden = !v && !asCopy;
+    foot.hidden = !v && !date && !asCopy;
     foot.replaceChildren();
-    if (v) foot.append(t(asCopy ? 'versionFootCopy' : 'versionFoot', { version: v }));
-    else if (asCopy) foot.append(t('copyH'));
-    if (asCopy) {
-      const dot = document.createElement('span'), a = document.createElement('a');
-      dot.className = 'a2p-dot'; dot.setAttribute('aria-hidden', 'true'); dot.textContent = '·';
-      a.className = 'a2p-link'; a.id = 'a2p-foot-check'; a.target = '_blank'; a.rel = 'noopener noreferrer';
-      foot.append(dot, a);
-      link('a2p-foot-check', t('copyCheck'), checkHref());
+    if (!foot.hidden) {
+      if (!pill) {
+        pill = document.createElement('button');
+        pill.type = 'button'; pill.className = 'a2p-pill'; pill.id = 'a2p-pill';
+        pill.addEventListener('click', () => openSheet('a2p-info', pill, 'a2p-i-version-h'));
+      }
+      pill.textContent = t(asCopy ? 'pillCopy' : 'pill', { version: [v, date].filter(Boolean).join(' · ') }).trim();
+      tip(pill, t('pillTip'));
+      foot.append(pill);
     }
+    const checkText = t(TOOL.release ? 'check' : 'copyCheck');
+    el('a2p-version-check').hidden = !asCopy && !TOOL.release;   // the footer keeps only the pill; the check lives where the pill leads
+    link('a2p-i-check', checkText, checkHref());
     el('a2p-copy').hidden = !asCopy;
     if (asCopy) {
       el('a2p-copy-h').textContent = t('copyH');
-      el('a2p-copy-note').textContent = t('copyNote');
-      link('a2p-copy-check', t('copyCheck'), checkHref());
+      el('a2p-copy-note').textContent = t(TOOL.release ? 'copyNoteRel' : 'copyNote');
+      link('a2p-copy-check', checkText, checkHref());
     }
   }
-  /* The copy hands its version to the live tool after the # (no server sees it). */
-  const checkHref = () => urls().home + (TOOL.version ? '#a2p-v=' + encodeURIComponent(TOOL.version) : '');
+  /* Where a version is checked. A tool with releases: the verify page, with the release after the #
+     (no server sees it); it looks up the newest one and compares the copy with its checksum. Any
+     other saved copy hands its version to the live tool, the same way. A link, never a request. */
+  const checkHref = () => (TOOL.release ? `${urls().verify}#${TOOL.slug}:${TOOL.release}`
+    : urls().home + (TOOL.version ? '#a2p-v=' + encodeURIComponent(TOOL.version) : ''));
   /* The live tool, opened from that link: read the copy's version once, clear it from the address,
      and compare as soon as the own version is known (some tools learn it later, see setVersion). */
   let fromCopy = '';
@@ -5990,7 +6055,7 @@ const A2P = (() => {
       if (e.newState !== 'open') return;
       const r = btn.getBoundingClientRect();
       menu.style.top = `${Math.round(r.bottom + 6)}px`;
-      menu.style.right = `${Math.max(8, Math.round(window.innerWidth - r.right))}px`;
+      menu.style.right = `${Math.max(8, Math.round(document.documentElement.offsetWidth - r.right))}px`;   // the page's width: innerWidth counts the scrollbar's strip
     });
     menu.addEventListener('toggle', (e) => {
       const open = e.newState === 'open';
@@ -6046,12 +6111,12 @@ const A2P = (() => {
   }
   /* All chapters are one long text; a click in the contents jumps, scrolling moves the mark along. */
   let jumping = false, jumpTimer = 0;
-  function showChapter(i) {
+  function showChapter(i, at = false) {
     markChapter(i);
     jumping = true;
     clearTimeout(jumpTimer);
     jumpTimer = setTimeout(() => { jumping = false; }, 900);
-    chapters[i].h.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    chapters[i].h.scrollIntoView({ block: 'start', behavior: at || calm() ? 'auto' : 'smooth' });
   }
   function followReading() {
     const body = el('a2p-info-body');
@@ -6063,13 +6128,16 @@ const A2P = (() => {
     if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) i = chapters.length - 1;   // the last ones never reach the top
     if (i !== chapterAt) markChapter(i);
   }
-  function openSheet(id, from) {
+  function openSheet(id, from, chapterH) {
     opener = from;
     const d = el(id);
     if (id === 'a2p-info') { chapterAt = 0; buildToc(); }
     if (id === 'a2p-set') for (const fn of setListeners) fn();   // the tool fills its part fresh
     d.showModal();
     d.querySelector('[data-a2p-close]').focus();
+    const at = chapterH ? chapters.findIndex((c) => c.h.id === chapterH) : -1;
+    if (id === 'a2p-info' && at <= 0) el('a2p-info-body').scrollTop = 0;   // from the top, like the mark (a closed dialog ignores the reset in buildToc)
+    if (at > 0) showChapter(at, true);   // e.g. the version pill opens Info at Version: there at once (a long smooth jump is slow and stalls in a background tab)
   }
   for (const d of document.querySelectorAll('.a2p-sheet')) {
     d.addEventListener('close', () => { if (opener) opener.focus(); opener = null; resetWipe(); });
@@ -6097,11 +6165,13 @@ const A2P = (() => {
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
-  /* A saved copy opens in the language it was saved in, knows it is a copy, and leaves out
-     Legal notice and Privacy (between the site markers), which belong to the hosted site.
-     Only the first <html> is touched (libraries may contain "<html"). */
+  /* A saved copy opens in the language it was saved in, knows it is a copy, keeps the version it
+     was made from (a tool that reads its version from the service worker has none in a copy),
+     and leaves out Legal notice and Privacy (between the site markers), which belong to the
+     hosted site. Only the first <html> is touched (libraries may contain "<html"). */
   function forCopy(src) {
-    src = src.replace(/<html\b([^>]*)>/i, (m, a) => `<html${a.replace(/\s(?:lang|data-a2p-lang|data-a2p-copy)="[^"]*"/gi, '')} lang="${lang}" data-a2p-lang="${lang}" data-a2p-copy="1">`);
+    const ver = /^[\w.-]{1,40}$/.test(TOOL.version || '') ? ` data-a2p-version="${TOOL.version}"` : '';
+    src = src.replace(/<html\b([^>]*)>/i, (m, a) => `<html${a.replace(/\s(?:lang|data-a2p-lang|data-a2p-copy|data-a2p-version)="[^"]*"/gi, '')} lang="${lang}" data-a2p-lang="${lang}" data-a2p-copy="1"${ver}>`);
     let from = src.indexOf(SITE);
     while (from !== -1) {
       const to = src.indexOf(SITE_END, from);
@@ -6222,9 +6292,9 @@ const A2P = (() => {
   function dressHelp(b) {
     if (!b.firstElementChild) {
       const svg = document.createElementNS(NS, 'svg');
-      for (const [k, v] of [['viewBox', '0 0 24 24'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) svg.setAttribute(k, v);
+      for (const [k, v] of [['viewBox', '0 0 24 24'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.7'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true']]) svg.setAttribute(k, v);
       const p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', 'M8.2 8.6a3.9 3.9 0 0 1 7.6 1.2c0 2.6-3.8 3-3.8 5.6M12 19.5h.01');
+      p.setAttribute('d', 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01');
       svg.append(p);
       b.append(svg);
     }
@@ -6461,6 +6531,7 @@ const A2P = (() => {
   const canInstall = () => pwaOn && !standalone() && (!!installEvt || ios);
   function renderInstall() {
     el('a2p-install').hidden = !canInstall();
+    tidyMenu();
     el('a2p-install-text').textContent = t('inst');
     el('a2p-inst-row').hidden = !canInstall();
     el('a2p-inst-on').checked = !instHidden();
@@ -6512,6 +6583,12 @@ const A2P = (() => {
   });
   el('a2p-offline').addEventListener('click', () => { closeMenu('a2p-exp-menu'); offline(); });
   el('a2p-ask').addEventListener('click', () => closeMenu('a2p-exp-menu'));
+  el('a2p-check').addEventListener('click', () => closeMenu('a2p-exp-menu'));
+  for (const id of ['a2p-check', 'a2p-i-check', 'a2p-copy-check']) el(id).addEventListener('click', (e) => {
+    if (navigator.onLine !== false) return;
+    e.preventDefault();                    // without internet the link would end on an error page
+    say(t('checkNet'), 'error');
+  });
   el('a2p-set-btn').addEventListener('click', (e) => openSheet('a2p-set', e.currentTarget));
   el('a2p-info-btn').addEventListener('click', (e) => openSheet('a2p-info', e.currentTarget));
   el('a2p-ask-on').addEventListener('change', (e) => {
@@ -6535,7 +6612,8 @@ const A2P = (() => {
     setLang,
     onLang(fn) { listeners.push(fn); },
     onSettings(fn) { setListeners.push(fn); },
-    setVersion(v) { TOOL.version = v; renderVersion(); compareCopy(); },   // for a version known only later (e.g. read from a service worker)
+    /* for a version known only later (e.g. read from a service worker); {built: 'YYYY-MM-DD', note} optional */
+    setVersion(v, o = {}) { if (v) TOOL.version = v; if (o.built) TOOL.built = o.built; if (o.note) TOOL.versionNote = o.note; renderVersion(); compareCopy(); },
     get settingsOpen() { return el('a2p-set').open; },
     exports(list) { toolExports = list; renderExports(); },
     exported,
@@ -6563,44 +6641,61 @@ const A2P = (() => {
 /* ── Symbolsatz (Icon-Set) ───────────────────────────────────────────────
    Namen sind der Vertrag, die Zeichnungen der Satz: das Werkzeug nennt nur Namen —
    setIcon(el, "copy"), svgIcon("warning"), { icon: "share" } —, welche Zeichnung dahinter steht,
-   liegt allein hier. Ein anderer Satz = diesen Block mit denselben Namen ersetzen.
-   Namen wie im Kit-Widget „icon“: kleine Buchstaben, Ziffern, Bindestrich. Zeichnung = Inhalt eines
-   <svg viewBox="0 0 24 24">, Strich in currentColor; Stärke und Enden setzt das CSS am Einsatzort.
-   Wo die Kit-Widgets dasselbe zeigen (Tonne, Einfügen, Hochladen, Dateiarten), steht hier wörtlich
-   ihre Zeichnung — der Test „ein Symbolsatz“ vergleicht die Pfade.
-   Liste mit Verwendung: docs/design-system/hushlock/icons.md (Saat des späteren geteilten Satzes).
+   liegt allein im Block ICON-SET. Er kommt per scripts/kit-widget-sync.mjs aus dem offline-html-kit
+   (kit/icons/icon-set.html, Lucide); Rahmen und Kit-Widgets zeichnen mit demselben Satz.
+   Strich in currentColor; Stärke und Enden setzt das CSS am Einsatzort.
+   Liste mit Verwendung: docs/design-system/hushlock/icons.md.
    Nichts wird nachgeladen: der Satz ist Teil dieser einen Datei. */
-// ICON-SET hushlock v1
-const ICONS = {
-  "clear":          '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
-  "paste":          '<path d="M9 3.5h6v4H9zM9 5.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11a2 2 0 0 0-2-2h-3"/>',
-  "download":       '<path d="M12 3v12M7 10l5 5 5-5M5 20h14"/>',
-  "share":          '<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
-  "file":           '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/>',
-  "chevron-down":   '<path d="M6 9l6 6 6-6"/>',
-  "qr":             '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
-  "upload":         '<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
-  "image":          '<path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM21 16l-5-5-9 9M9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/>',
-  "audio":          '<path d="M9 18V5l11-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>',
-  "zip":            '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M11 5h1M11 8h1M11 11h1M10.5 14h2v3h-2z"/>',
-  "print":          '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>',
-  "warning":        '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
-  "copy":           '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-  "eye":            '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
-  "eye-off":        '<path d="M9.9 5.2A9.5 9.5 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.5 9.5 0 0 0 4-.9M3 3l18 18"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
-  "status-ok":      '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',
-  "status-adjust":  '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
-  "status-blocked": '<circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/>',
-};
-// /ICON-SET hushlock
+// ICON-SET kit v2
+  /* Icon set "kit" v2, from offline-html-kit kit/icons/icon-set.html (names, sources, demo).
+     { name: [SVG path data, …] } on a 24 × 24 grid, drawn as stroke in currentColor; line width
+     and ends come from the CSS where it is used. Copied by kit-widget-sync: never edit it here.
+     All drawings: Lucide, lucide.dev (ISC, parts MIT). The licence text stands in the
+     block ICON-LICENCE, which travels with this one. */
+  const ICON_SET = {
+    "clear": ["M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"],
+    "paste": ["M12 14h8M16 4h2a2 2 0 0 1 2 2v2.37M17 17l3-3-3-3M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z"],
+    "copy": ["M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"],
+    "download": ["M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"],
+    "upload": ["M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"],
+    "share": ["M12 2v13M16 6l-4-4-4 4M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"],
+    "file": ["M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8"],
+    "image": ["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21"],
+    "audio": ["M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"],
+    "video": ["M16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2z"],
+    "zip": ["M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5M14 2v5a1 1 0 0 0 1 1h5M8 12v-1M8 18v-2M8 7V6M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"],
+    "qr": ["M4 3h3a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM17 3h3a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM4 16h3a1 1 0 0 1 1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1zM21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"],
+    "print": ["M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6M7 14h10a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1z"],
+    "camera": ["M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"],
+    "play": ["M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"],
+    "pause": ["M15 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1zM6 3h3a1 1 0 0 1 1 1v16a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-16a1 1 0 0 1 1 -1z"],
+    "warning": ["M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"],
+    "eye": ["M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"],
+    "eye-off": ["M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"],
+    "chevron-down": ["M6 9l6 6 6-6"],
+    "close": ["M18 6 6 18M6 6l12 12"],
+    "emoji-more": ["M13.267 2.08a10 10 0 1 0 8.653 8.653M15 10V9M16 5h6M16.472 15a6 6 0 0 1-8.943 0M19 2v6M9 10V9"],
+    "status-ok": ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM16 9l-5.5 5.5L8 12"],
+    "status-adjust": ["M14 17H5M19 7h-9M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0zM4 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"],
+    "status-blocked": ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM4.929 4.929 19.07 19.071"],
+    "language": ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"],
+    "settings": ["M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z"],
+    "info": ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM12 16v-4M12 8h.01"],
+    "help": ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0zM9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5M12 17h.01"],
+    "offline-copy": ["M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 12.5 8 15l2 2.5M14 12.5l2 2.5-2 2.5"],
+    "install": ["M12 13V7M15 10l-3 3-3-3M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2zM12 17v4M8 21h8"],
+    "check-version": ["M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"]
+  };
+  // /ICON-SET kit
 const SVG_NS = "http://www.w3.org/2000/svg";
-// Name → geparster <svg>-Knoten. Kein innerHTML: DOMParser hält die App frei von HTML-Sinks.
-// xmlns ist Pflicht: ohne Namespace landen die Knoten im null-Namespace und rendern nicht.
+// Name → <svg>-Knoten. Nur DOM-Knoten und Pfaddaten: die App bleibt frei von HTML-Sinks.
 // Ein unbekannter Name ist ein Programmierfehler — laut abbrechen statt still ein leeres Feld zeigen.
 function svgIcon(name){
-  if(typeof ICONS[name] !== "string") throw new Error(`hushlock: unbekanntes Symbol „${name}“`);
-  const src = `<svg xmlns="${SVG_NS}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
-  return new DOMParser().parseFromString(src, "image/svg+xml").documentElement;
+  if(!Array.isArray(ICON_SET[name])) throw new Error(`hushlock: unbekanntes Symbol „${name}“`);
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+  for(const d of ICON_SET[name]){ const p = document.createElementNS(SVG_NS, "path"); p.setAttribute("d", d); svg.append(p); }
+  return svg;
 }
 function setIcon(el, name){ el.replaceChildren(svgIcon(name)); }
 
@@ -7744,15 +7839,18 @@ function applyStatic(){
     const html = LANG === "en" ? (RICH_EN[it.key] ?? it.deHtml) : it.deHtml;
     setRich(it.el, html);
   }
-  // Tarntext-Vorschlag: einer aus COVERS, in der Sprache der Seite — nur solange nicht selbst getippt (data-auto).
+  // Tarntext-Vorschlag in der Sprache der Seite — nur solange nicht selbst getippt (data-auto).
   const cov = document.getElementById("enc-cover");
-  if(cov && cov.dataset.auto){ cov.value = COVERS[coverPick][LANG === "en" ? 1 : 0]; cov.dataset.auto = "1"; }
+  if(cov && cov.dataset.auto) cov.value = coverSuggestion(coverNeed);
   // Tab-Titel mitziehen (der Walk deckt nur <body> ab).
   document.title = LANG === "en" ? "Encrypt messages securely — on your device, offline · hushlock" : "Nachrichten sicher verschlüsseln — auf dem Gerät, offline · hushlock";
 }
 /* Tarntext-Vorschläge (Review 13.12.): Stünde in jedem Tarntext derselbe Satz, verriete er hushlock — und damit den
-   versteckten Träger. Darum bei jedem Öffnen einer von zehn Alltagssätzen, jeder ab 67 Zeichen (so lang wie der
-   frühere feste Satz: genug Platz für eine kurze Nachricht). Wer selbst tippt, behält seinen Text. */
+   versteckten Träger. Darum beginnt er bei jedem Öffnen mit einem von zehn Alltagssätzen, jeder ab 67 Zeichen.
+   Das reicht nur für rund 45 Zeichen Nachricht (ein Zeichen Tarntext je Byte Nutzlast), der Träger wartete fast
+   immer auf Handarbeit. Darum wächst der Vorschlag mit (18.12.): so viele Sätze aus COVER_MORE, wie die Nachricht
+   braucht, in bei jedem Öffnen neu gemischter Reihenfolge. Sie passen hinter jeden Anfang und hintereinander.
+   Wer selbst tippt, behält seinen Text. */
 var COVERS = [
   ["Melde mich später nochmal, bei uns ist gerade alles ruhig und entspannt.", "I'll check in again later, everything's calm and relaxed over here."],
   ["Danke dir, das passt so gut. Ich melde mich morgen nochmal, schönen Abend noch!", "Thanks, that works well. I'll get back to you tomorrow, have a nice evening!"],
@@ -7765,7 +7863,41 @@ var COVERS = [
   ["Danke für die Erinnerung, hatte es tatsächlich fast vergessen. Kümmere mich drum!", "Thanks for the reminder, I had actually almost forgotten. I'll take care of it!"],
   ["Bin in etwa zehn Minuten da, der Verkehr ist heute leider zäh. Fangt ruhig schon an.", "I'll be there in about ten minutes, traffic is slow today. Feel free to start without me."],
 ];
+var COVER_MORE = [
+  ["Bei uns ist sonst alles beim Alten.", "Nothing much has changed over here otherwise."],
+  ["Das Wetter soll die nächsten Tage ja endlich besser werden.", "The weather is supposed to get better over the next few days."],
+  ["Gestern habe ich einen richtig guten Kuchen gebacken, das Rezept schicke ich dir gern.", "I baked a really good cake yesterday, happy to send you the recipe."],
+  ["Am Wochenende wollen wir vielleicht eine kleine Runde spazieren gehen.", "We might go for a little walk at the weekend."],
+  ["Grüß bitte alle ganz lieb von mir.", "Please say hello to everyone from me."],
+  ["Den Film von neulich habe ich inzwischen auch gesehen, hat mir gut gefallen.", "I've finally seen that film from the other day too, and I liked it."],
+  ["Heute Morgen war es so ruhig, da habe ich erst mal in Ruhe Kaffee getrunken.", "It was so quiet this morning that I took my time over a coffee."],
+  ["Die Pflanzen am Fenster wachsen gerade wie verrückt.", "The plants by the window are growing like crazy right now."],
+  ["Abends lese ich wieder mehr, das tut richtig gut.", "I'm reading more in the evenings again, and it really does me good."],
+  ["Der kleine Laden um die Ecke hat übrigens wieder auf.", "The little shop around the corner has opened again, by the way."],
+  ["Wir müssen unbedingt mal wieder zusammen kochen.", "We really should cook together again some time."],
+  ["Von der Arbeit gibt es nichts Neues, alles läuft so vor sich hin.", "No news from work, everything just ticks along."],
+  ["Das Rezept mit den Linsen war übrigens besser als gedacht.", "The lentil recipe turned out better than expected, by the way."],
+  ["Ich habe endlich die alten Fotos sortiert, da waren ein paar schöne dabei.", "I finally sorted the old photos, and there were some lovely ones."],
+  ["Mein Fahrrad läuft nach der Reparatur wieder wie neu.", "My bike runs like new again after the repair."],
+  ["Sonst gibt es hier gerade nicht viel zu erzählen.", "Apart from that there isn't much to tell right now."],
+];
 var coverPick = crypto.getRandomValues(new Uint32Array(1))[0] % COVERS.length;
+var coverOrder = (() => {   // Fisher-Yates, einmal je Seitenaufruf
+  const a = COVER_MORE.map((_, i) => i), r = crypto.getRandomValues(new Uint32Array(a.length));
+  for(let i = a.length - 1; i > 0; i--){ const j = r[i] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+})();
+var coverNeed = 0;   // Zeichen, die der Tarntext für die aktuelle Nachricht braucht (setzt updateSize)
+/** Der Vorschlag mit mindestens need Zeichen; reicht der Vorrat nicht, alles, was da ist. */
+function coverSuggestion(need){
+  const i = LANG === "en" ? 1 : 0;
+  let s = COVERS[coverPick][i];
+  for(const k of coverOrder){
+    if(Array.from(s).length >= need) break;
+    s += " " + COVER_MORE[k][i];
+  }
+  return s;
+}
 // applyLang: html-lang + statischer Text + dynamische Renderer neu, Toggle-Stand.
 function applyLang(lang){
   LANG = (lang === "de") ? "de" : "en";   // html lang and storage: the frame
@@ -8091,7 +8223,8 @@ const CARRIER_META = [
      see:["deinen Tarntext, ganz gewöhnlich", "your cover text, quite ordinary"],
      keeps:["Kopieren und viele Messenger; manche entfernen unsichtbare Zeichen, darum Kanal-Test", "copying and many messengers; some strip invisible characters, hence the channel test"],
      plus:[["sieht aus wie eine ganz normale Nachricht", "looks like a perfectly normal message"]],
-     minus:[["je länger die Nachricht, desto länger muss der Tarntext sein", "the longer the message, the longer the cover text has to be"]]}},
+     minus:[["je länger die Nachricht, desto länger muss der Tarntext sein", "the longer the message, the longer the cover text has to be"],
+            ["der Vorschlag steht im offenen Quelltext: eigene Worte fallen weniger auf", "suggestions are in the public source: your own words stand out less"]]}},
   {id:"words", label:"Wortliste",          look:"obvious", form:"text", effort:"ready", robust:"speak",
    pop:{lead:["Die Nachricht wird eine Kette deutscher Wörter.", "The message becomes a chain of German words."],
      see:["eine kuriose Reihe von Wörtern", "an odd row of words"],
@@ -8146,6 +8279,8 @@ function payloadBytes(){
   return 21 + 1 + 2 + new TextEncoder().encode(contentName()).length + n;
 }
 function coverChars(){ return Array.from($("enc-cover").value).length; }
+// Platz für „höchstens“ und „gut bis“: der Vorschlag wächst noch, der eigene Text steht.
+function coverRoom(){ return $("enc-cover").dataset.auto ? Array.from(coverSuggestion(Infinity)).length : coverChars(); }
 function audioCapacity(){ return carrierPcm ? audioCapacityBytes(carrierPcm.samples.length) : 0; }
 function carrierChars(id, bytes){
   switch(id){
@@ -8167,7 +8302,7 @@ function carrierMax(id){
     case "vs":    return MSG_LIMIT - 1;
     case "emoji": return MSG_LIMIT;
     case "words": return Math.floor(MSG_LIMIT/6.6);
-    case "zw":  { const c = coverChars(); return Math.max(0, Math.min(c - 1, Math.floor((MSG_LIMIT - c)/4))); }
+    case "zw":  { const c = coverRoom(); return Math.max(0, Math.min(c - 1, Math.floor((MSG_LIMIT - c)/4))); }
     case "link":  return Math.floor((LINK_MAX - HUSH_URL.length - 3)*3/4);
     case "audio": return carrierPcm ? audioCapacity() : null;
   }
@@ -8183,7 +8318,7 @@ function carrierGood(id){
     case "vs":    return GOOD_CHARS - 1;
     case "emoji": return GOOD_CHARS;
     case "words": return Math.floor(GOOD_CHARS/6.6);
-    case "zw":  { const c = coverChars(); return Math.max(0, Math.min(c - 1, Math.floor((GOOD_CHARS - c)/4))); }
+    case "zw":  { const c = coverRoom(); return Math.max(0, Math.min(c - 1, Math.floor((GOOD_CHARS - c)/4))); }
     case "audio": return GOOD_AUDIO_S * 5500;
   }
   return null;
@@ -8254,7 +8389,9 @@ function carrierIssue(id, bytes){
   return { text:"", kind:"ok" };
 }
 function updateSize(){
-  const bytes = payloadBytes(), el = $("enc-size"), box = $("enc-carriers");
+  const bytes = payloadBytes(), el = $("enc-size"), box = $("enc-carriers"), cover = $("enc-cover");
+  coverNeed = bytes ? bytes + 1 : 0;
+  if(cover.dataset.auto){ const v = coverSuggestion(coverNeed); if(cover.value !== v) cover.value = v; }   // der Vorschlag wächst und schrumpft mit
   const iss = Object.fromEntries(CARRIER_META.map(c => [c.id, carrierIssue(c.id, bytes)]));
   for(const b of box.querySelectorAll(".carrier")){
     const q = iss[b.dataset.carrier];
@@ -8569,7 +8706,7 @@ const basePick = A2P_EmojiPick($("enc-base-pick"), {
 });
 
 // Eigener Text (getippt, eingefügt, geleert) ist kein Vorschlag mehr: der Sprachwechsel lässt ihn stehen.
-$("enc-cover").addEventListener("input", () => { const c = $("enc-cover"); if(c.value !== COVERS[coverPick][LANG === "en" ? 1 : 0]) delete c.dataset.auto; updateSize(); renderResult(); });
+$("enc-cover").addEventListener("input", () => { const c = $("enc-cover"); if(c.value !== coverSuggestion(coverNeed)) delete c.dataset.auto; updateSize(); renderResult(); });
 
 /* ── Einfügen aus der Zwischenablage ─────────────────────────────────────
    Ein Handler für alle Felder mit data-paste — das Symbol sitzt in der Ecke
@@ -8733,7 +8870,7 @@ for(const id of ["enc-example", "enc-example-link"]) $(id).addEventListener("cli
 
 // Feld-Icons einheitlich als Strich-SVG (currentColor) — per JS injiziert, damit
 // die Markup-Buttons nicht 13× dasselbe SVG tragen. Ohne JS bleibt der Emoji-
-// Fallback im Markup stehen. Die Zeichnungen stehen im Symbolsatz oben (ICONS).
+// Fallback im Markup stehen. Die Zeichnungen stehen im Symbolsatz oben (ICON_SET).
 // Reichhaltiger Text (mit <b>/<br>/<a>) sprachabhängig setzen — via DOMParser
 // statt innerHTML (die Strings sind statische Übersetzungen, kein Fremd-Input).
 function setRich(el, html){
@@ -9207,7 +9344,7 @@ function anchorMenu(menu, btn, align){
     const r = btn.getBoundingClientRect();
     menu.style.top = Math.round(above ? r.top - 6 - menu.offsetHeight : r.bottom + 6) + "px";
     if(align === "left"){ menu.style.left = Math.max(8, Math.min(Math.round(r.left), innerWidth - 300)) + "px"; menu.style.right = "auto"; }
-    else menu.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+    else menu.style.right = Math.max(8, Math.round(document.documentElement.offsetWidth - r.right)) + "px";
   };
   // Solange es offen ist, folgt es dem Knopf Bild für Bild — auch wenn nicht gescrollt wird, sondern sich
   // die Seite darüber verschiebt (etwa wenn Schritte zuklappen).
@@ -10575,8 +10712,34 @@ applyLang(LANG);
 <script type="text/plain" id="licenses">
 Third-party components in hushlock
 
-Feather Icons (copy icon, inlined SVG path) — MIT License
-Copyright (c) 2013-2023 Cole Bemis
+=== ICON-LICENCE kit v2 ===
+Interface icons: Lucide 1.94.0, lucide.dev
+
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -10595,6 +10758,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+=== /ICON-LICENCE kit ===
 
 jsQR 1.4.0 (QR reader, inline, modified) — Apache License 2.0
 Copyright jsQR contributors (Cosmo Wolfe and others), https://github.com/cozmo/jsQR
