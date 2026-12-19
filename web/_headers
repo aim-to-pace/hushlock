@@ -1,0 +1,6 @@
+# Response headers of https://hushlock.aim-to-pace.ai (the same ones aim-to-pace.ai sends).
+# The Content-Security-Policy is inside the HTML file itself, so it also holds for a saved file.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Access-Control-Allow-Origin: *

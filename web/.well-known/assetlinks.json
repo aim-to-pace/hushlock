@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ai.aimtopace.hushlock",
+      "sha256_cert_fingerprints": [
+        "89:CF:75:B6:5F:0D:3E:DE:1B:7F:2D:E5:68:C4:D9:A4:A5:29:37:5E:4C:DB:3E:FA:68:3A:1D:A5:FB:70:12:0C",
+        "24:4B:D2:27:66:29:EF:B1:6F:66:75:57:32:9F:33:13:88:CF:2C:B7:50:93:D1:CD:54:FC:48:CD:56:D6:12:79",
+        "BE:BF:2E:02:47:74:26:9F:9F:1A:48:6E:94:C9:36:4A:C0:86:14:B7:F7:67:E4:7B:66:5C:18:27:83:5B:05:30",
+        "AC:4A:BC:1F:D3:6A:39:81:6C:58:87:9D:0B:CE:E5:02:7A:15:B8:B0:3D:79:F3:FE:6C:4B:C0:0F:40:F8:3B:AA"
+      ]
+    }
+  }
+]

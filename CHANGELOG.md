@@ -3,6 +3,23 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.19.2 · new address, both checks inside the tool
+
+No change to the cryptography or the message format: everything written with an earlier version still
+opens, and the other way round.
+
+- hushlock has its own address: <https://hushlock.aim-to-pace.ai/>. The old address forwards there.
+  An installed copy of the old address removes itself: install hushlock again from the new one.
+- The new address is built directly from this repository (`build-site.sh`, `web/`).
+- **Offline → Check version** no longer leaves hushlock. The check opens as a small panel: it hashes
+  the stored copy, compares it with the release the service worker names, says when a newer release is
+  ready, says what it cannot prove, and says plainly when it could not check. Looking installs nothing,
+  also with automatic updates. One link leads out, to the release on GitHub.
+- New: **Offline → Offline check**, a panel with one test in three steps: airplane mode, close and
+  reopen, encrypt something. On a computer the network view and the source code follow.
+- Without internet, a link that needs it says so instead of showing the browser's error page.
+- The service worker names the release and the SHA-256 of the file it stored.
+
 ## 2026.12.19 · check the version, icons with one source
 
 No change to the cryptography or the message format: everything written with an earlier version still
@@ -21,7 +38,7 @@ opens, and the other way round.
 
 ## 2026.12.18 · first public release
 
-First public release of hushlock as it runs at <https://aim-to-pace.ai/hushlock/>;
+First public release of hushlock as it ran at <https://aim-to-pace.ai/hushlock/>;
 this repository starts with the current state.
 
 - AES-256-GCM via Web Crypto, key and IV from PBKDF2-HMAC-SHA256 (600,000 iterations), compact v2

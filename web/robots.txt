@@ -1,0 +1,61 @@
+# robots.txt — hushlock.aim-to-pace.ai (same AI policy as aim-to-pace.ai)
+#
+# AI policy ("middle way", decided 2026-11-22):
+#   1. Search and AI answer engines may crawl everything (search results, cited answers).
+#   2. Four named AI training crawlers are allowed (GPTBot, ClaudeBot,
+#      Google-Extended, Applebot-Extended): the framework should be known to models.
+#   3. Every other use of this site's content for training AI models is reserved:
+#      the "ai-train=no" signal below and the Disallow groups at the end are an express
+#      reservation of rights under Art. 4 of EU Directive 2019/790 (§ 44b UrhG).
+# Copyright and the terms of use (/terms/) stay unaffected by anything in this file.
+#
+# Content signals (https://contentsignals.org): search = search index + links/excerpts,
+# ai-input = real-time use in AI answers (RAG/grounding), ai-train = training.
+#
+# Requires Cloudflare's "Managed robots.txt" to be OFF — it would prepend its own
+# Disallow block for these same crawlers.
+
+User-agent: *
+Content-Signal: search=yes,ai-input=yes,ai-train=no
+Allow: /
+
+# --- AI training crawlers that are allowed (2) ---
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Content-Signal: search=yes,ai-input=yes,ai-train=yes
+Allow: /
+
+# --- Training / data-collection crawlers that stay blocked (3) ---
+User-agent: Amazonbot
+User-agent: Bytespider
+User-agent: CCBot
+User-agent: Diffbot
+User-agent: omgili
+User-agent: anthropic-ai
+User-agent: Claude-Web
+User-agent: cohere-ai
+User-agent: MistralAI-Training
+User-agent: meta-externalagent
+User-agent: GoogleOther
+User-agent: Google-CloudVertexBot
+User-agent: Baiduspider
+User-agent: PetalBot
+User-agent: AwarioSmartBot
+User-agent: AwarioRssBot
+User-agent: QualifiedBot
+User-agent: Cotoyogi
+User-agent: ICC-Crawler
+User-agent: atlassian-bot
+User-agent: FishBot
+User-agent: BorderxBot
+User-agent: NavuBot
+User-agent: SemrushBot-SWA
+User-agent: WARDBot
+User-agent: magpie-crawler
+User-agent: KimiBot
+User-agent: CitibotSiteCrawler
+Disallow: /
+
+Sitemap: https://hushlock.aim-to-pace.ai/sitemap.xml

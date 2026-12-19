@@ -4,7 +4,7 @@ Encrypt short messages and files in the browser: offline, on the device, in a si
 
 <img src="docs/hushlock-demo.gif" width="440" alt="Screen recording of hushlock: a short message and a password go in and come out as one emoji. Pasted under Decrypt with the same password, that emoji turns back into the message.">
 
-**Use it:** <https://aim-to-pace.ai/hushlock/> · **Check a file:** <https://aim-to-pace.ai/tools/verify/#hushlock>
+**Use it:** <https://hushlock.aim-to-pace.ai/> · **Check a file:** <https://aim-to-pace.ai/tools/verify/#hushlock>
 
 hushlock is for secrets that have to travel through channels you do not fully trust: a password, an
 address, a note, sent over a work chat, mail or a family group in a messenger. It encrypts with a
@@ -22,8 +22,8 @@ analytics.
   server).
 - **Channel test:** checks whether a given messenger passes a carrier through unchanged before you rely
   on it.
-- **Offline:** after the first visit the website works without a connection and can be installed as an
-  app. The release file in this repository runs from disk by double-click (the browser console then
+- **Offline:** after the first visit <https://hushlock.aim-to-pace.ai/> works without a connection and
+  can be installed as an app. The release file in this repository runs from disk by double-click (the browser console then
   reports the missing manifest and icon; both only matter for the installed app).
 
 ## This repository
@@ -32,6 +32,8 @@ analytics.
 | --- | --- |
 | `hushlock.html` | The whole tool. The file is its complete source code: no build step, nothing loaded from elsewhere. |
 | `SHA256SUMS` | SHA-256 of `hushlock.html` for this release. |
+| `web/` | What lies next to the page at its address: service worker, web manifest, icons, response headers, asset links for the Android app. |
+| `build-site.sh`, `wrangler.jsonc` | How <https://hushlock.aim-to-pace.ai> is built from this repository: Cloudflare copies `web/` and puts `hushlock.html` there as `index.html`. A file that does not match `SHA256SUMS` stops the build. |
 | `CHANGELOG.md` | What changed, release by release. |
 | `LICENSE`, `ADDITIONAL-TERMS.md` | AGPL-3.0-only plus the additional terms under its section 7. |
 | `.github/workflows/release.yml` | Creates the GitHub release from a version tag, after checking the file against `SHA256SUMS`. |
@@ -50,17 +52,26 @@ shasum -a 256 hushlock.html                 # macOS
 certutil -hashfile hushlock.html SHA256     # Windows
 ```
 
-The live page is the same file. While it carries the current release, its bytes match too:
+The live page is built from this repository and is the same file. While it carries the current
+release, its bytes match too:
 
 ```sh
-curl -s https://aim-to-pace.ai/hushlock/ | sha256sum
+curl -s https://hushlock.aim-to-pace.ai/ | sha256sum
 ```
 
-In the tool, **Offline → Check version** opens that page with the release the running copy belongs to. The
-page then hashes the copy your browser has stored and says whether it is the latest release and
-unchanged. That is a convenience, not a proof: it comes from the same site as the tool, so compare the
-checksum it shows with `SHA256SUMS` here. The tool itself cannot ask, its scripts may not open any
-connection.
+In the tool, **Offline → Check version** answers without leaving the tool: it hashes the copy your
+browser has stored and compares it with the checksum and release number that its service worker
+carries, and asks the browser whether the address has a newer one. It shows the full SHA-256.
+
+That is a convenience, not a proof: it is the tool checking itself, so a dishonest server could serve
+a page that says whatever it likes. For a second opinion compare the SHA-256 the panel shows with
+`SHA256SUMS` in the GitHub release (the panel links there) and with
+<https://aim-to-pace.ai/tools/verify/#hushlock>, which is built from a different source. hushlock
+itself still opens no connection; the only request is the browser's own update check for the service
+worker.
+
+**Offline → Offline check** is a short test to run yourself: airplane mode on, close hushlock and open
+it again, encrypt something.
 
 Only the file itself matches, byte for byte:
 
