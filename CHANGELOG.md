@@ -3,6 +3,15 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.19.3 · the hushlock sign in the QR codes
+
+No change to the cryptography or the message format: everything written with an earlier version still
+opens, and the other way round.
+
+- The QR codes (message link and explanation for the recipient; on screen, shared, saved and printed)
+  carry the hushlock sign in the middle instead of the author's picture. Same size of covered area and
+  same error correction as before.
+
 ## 2026.12.19.2 · new address, both checks inside the tool
 
 No change to the cryptography or the message format: everything written with an earlier version still
