@@ -1,10 +1,10 @@
 // https://hushlock.aim-to-pace.ai on Cloudflare Workers: static files only, no server code.
-// Build command: sh build-site.sh · deploy command: npx wrangler@4.110.0 deploy
+// By hand, at a release tag: sh build-site.sh · npx wrangler@4.110.0 deploy --domain hushlock.aim-to-pace.ai
 {
   "name": "hushlock",
   "compatibility_date": "2026-07-01",
   "assets": { "directory": "./_site/" },
-  // one address only: the custom domain, set in the Cloudflare dashboard
+  // one address only: the custom domain named in the deploy command
   "workers_dev": false,
   "preview_urls": false
 }

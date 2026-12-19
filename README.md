@@ -33,7 +33,7 @@ analytics.
 | `hushlock.html` | The whole tool. The file is its complete source code: no build step, nothing loaded from elsewhere. |
 | `SHA256SUMS` | SHA-256 of `hushlock.html` for this release. |
 | `web/` | What lies next to the page at its address: service worker, web manifest, icons, response headers, asset links for the Android app. |
-| `build-site.sh`, `wrangler.jsonc` | How <https://hushlock.aim-to-pace.ai> is built from this repository: Cloudflare copies `web/` and puts `hushlock.html` there as `index.html`. A file that does not match `SHA256SUMS` stops the build. |
+| `build-site.sh`, `wrangler.jsonc` | How <https://hushlock.aim-to-pace.ai> is built from this repository: `build-site.sh` copies `web/` and puts `hushlock.html` there as `index.html`, and the result is uploaded to Cloudflare by hand. A file that does not match `SHA256SUMS` stops the build. |
 | `CHANGELOG.md` | What changed, release by release. |
 | `LICENSE`, `ADDITIONAL-TERMS.md` | AGPL-3.0-only plus the additional terms under its section 7. |
 | `.github/workflows/release.yml` | Creates the GitHub release from a version tag, after checking the file against `SHA256SUMS`. |
