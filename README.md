@@ -14,7 +14,8 @@ analytics.
 ## What it does
 
 - **Encryption:** AES-256-GCM from the browser's Web Crypto API. Key and IV come from
-  PBKDF2-HMAC-SHA256 with 600,000 iterations over the password and a random 12-byte salt.
+  PBKDF2-HMAC-SHA256 with 600,000 iterations over the password (Unicode-normalised to NFC, up to 256 characters when
+  encrypting) and a random 12-byte salt.
 - **Carriers:** the encrypted message can travel *obviously* as a Base64 text block, an emoji chain or
   a word list, or *hidden* in a single emoji (payload in Unicode variation selectors), in a harmless
   cover text (zero-width characters), in an audio recording or appended to a file of your own. It can
@@ -93,7 +94,9 @@ It does **not** protect against:
   read the message before it is encrypted;
 - a weak or reused password. The password is the weak point, not the cipher. hushlock estimates how long
   a password would hold and shows it while you type;
-- anyone who learns the password, by the same channel or otherwise;
+- anyone who learns the password, by the same channel or otherwise. hushlock itself stores nothing, but
+  the browser may offer to save the password; depending on its settings it then also lies in your Google,
+  Apple or Mozilla account. For the strictest cases, do not save it;
 - metadata: who sends what to whom, when, and how large;
 - detection of the hiding itself. Steganography can be found by anyone who looks. The aim is to look
   harmless, not to be undetectable: the security comes from AES-GCM, not from the hiding place.

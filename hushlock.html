@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+SAY8KiII4SvfFccnd9gn7ABNBXbcJQQNLBYR8vEDQ=' 'sha256-MLsfKKs+evIIcE+Y2PGqQm29NrAyRCChtK05ecfBLk8=' 'sha256-vxj+vm2Rc5DfzrdSwa6SsKaRh8bIBKUkiXkA9Ya3LCI='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-+op5R7RMUl9e6BwkXZMqhyA/z1khDQr48xVvCPd3gak=' 'sha256-VOqLjG8J1JuOclG5tAOw+Rj5n5MvYUh+7B/QIsreS14='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -86,9 +86,9 @@
     /* Druckblatt (QR-Code drucken): Papier und Tinte, unabhängig vom Farbschema. */
     --print-paper:white; --print-ink:black;
     --rainbow:linear-gradient(90deg, oklch(0.78 0.17 25), oklch(0.84 0.15 85), oklch(0.80 0.17 145), oklch(0.78 0.13 230), oklch(0.74 0.18 300));
-    /* Text, Datei und Sprachnachricht gleich hoch (Andreas, 13.12.): beim Wechsel springt Schritt 2 nicht. */
+    /* Text, Datei und Sprachnachricht gleich hoch: beim Wechsel springt Schritt 2 nicht. */
     --pane-h:96px;
-    /* Abstands-Skala (Layout-Runde 2026-12-12): eng = gehört zusammen (Feld ↔ Zeile darunter),
+    /* Abstands-Skala: eng = gehört zusammen (Feld ↔ Zeile darunter),
        mittel = Elemente in einem Schritt, Karte = Rahmen eines Schritts. Keine Einzelwerte. */
     --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px;
     --card-pad:var(--sp-5);
@@ -126,7 +126,27 @@
   }
   /* the frame's bar sits on top of the page, the tool column is centred below it */
   .wrap{max-width:672px; margin:0 auto; padding:var(--sp-5) var(--sp-4) 48px}
+  /* viewport-fit=cover: Leiste, Spalte, Fuß und Blätter bleiben aus Kerbe und Home-Balken heraus.
+     Auf Geräten ohne diese Ränder ist jeder env()-Wert 0, es ändert sich nichts. */
+  html:root{--a2p-bar-h:calc(52px + env(safe-area-inset-top, 0px))}
+  html header.a2p-bar{padding-top:env(safe-area-inset-top, 0px);
+    padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(8px, env(safe-area-inset-right, 0px))}
+  main.wrap{padding-left:max(var(--sp-4), env(safe-area-inset-left, 0px)); padding-right:max(var(--sp-4), env(safe-area-inset-right, 0px))}
+  footer{padding-bottom:env(safe-area-inset-bottom, 0px)}
+  html #a2p-toast:not([data-edge]){bottom:max(20px, env(safe-area-inset-bottom, 0px))}
+  html dialog.a2p-sheet{padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)}
+  /* Rot für Fehler wie im übrigen Tool: das Rot des Rahmens hat auf dem dunklen Grund zu wenig Kontrast. */
+  html:root{--a2p-danger:var(--err)}
   @media (max-width:430px){ :root{--card-pad:var(--sp-4)} }
+  .intro{margin:0 0 var(--sp-3); font-size:14px; line-height:1.45}
+  .intro > summary{display:flex; align-items:center; gap:var(--sp-2); min-height:32px; cursor:pointer; list-style:none; color:var(--muted)}
+  .intro > summary::-webkit-details-marker{display:none}
+  .intro > summary::before{content:"▸"; width:1em}
+  .intro[open] > summary::before{content:"▾"}
+  .intro > summary:hover{color:var(--ink)}
+  .intro > p{margin:0; padding-left:calc(1em + var(--sp-2))}
+  .intro a{display:inline-block; padding-block:4px; color:var(--accent)}
+  @media (pointer:coarse){ .intro > summary, .intro a{min-height:44px} .intro a{display:inline-flex; align-items:center} }
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 
   /* ── Segmentierte Umschalter ──────────────────────────────────────── */
@@ -153,7 +173,7 @@
     color:var(--accent-ink); display:flex; align-items:center; justify-content:center;
     font-weight:700; font-size:13px; flex-shrink:0}
   .step-h h2{margin:0; font-size:16px; font-weight:700}
-  /* Ziehharmonika (Andreas, 13.12.): ein Schritt klappt zu einer Zeile mit Zusammenfassung zu, der
+  /* Ziehharmonika: ein Schritt klappt zu einer Zeile mit Zusammenfassung zu, der
      ganze Kopf ist der Schalter. Das „?“ liegt darüber und bleibt eigenständig bedienbar. */
   .acc .step-h{position:relative}
   .acc .step-h h2{flex:none}
@@ -175,6 +195,8 @@
   /* Schritt wird gerade nicht gebraucht (QR-Code ohne hushlock-Nachricht): ausgegraut, bleibt bedienbar. */
   .step-off{font-size:13px; color:var(--muted); white-space:nowrap}
   @media (max-width:359px){ .step-off{display:none} }   /* passt nicht mehr in die Zeile; das Ausgrauen bleibt */
+  /* 320 px: ein langer Schritt-Titel darf umbrechen, sonst schiebt er das „?“ über den Kartenrand. */
+  @media (max-width:359px){ .acc .step-h{gap:8px} .acc .step-h h2{flex:0 1 auto; min-width:0} .acc .step-h .acc-btn{text-align:left} .acc .acc-sum{flex:1 1 0} }
   .card.is-off > :not(.step-h), .card.is-off .step-h h2, .card.is-off .step-n{opacity:.45}
   /* „?" an der Überschrift: Kontexthilfe des Rahmens als Popup (kit tool-frame, a2p-help). */
   .step-h .a2p-help{margin-left:auto}
@@ -187,25 +209,25 @@
     width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--field);
     border:1px solid var(--line); border-radius:10px; padding:13px 14px;
   }
-  /* Vom Passwortmanager ausgefüllt (Andreas, 13.12.): kein senfgelbes Feld — es sieht aus wie jedes andere.
+  /* Vom Passwortmanager ausgefüllt: kein senfgelbes Feld — es sieht aus wie jedes andere.
      Chrome/Edge/Safari färben per UA-!important, daher der Innenschatten; Firefox per Filter. */
   .field:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--field) inset; box-shadow:0 0 0 100px var(--field) inset;
     -webkit-text-fill-color:var(--ink); caret-color:var(--ink); filter:none; transition:background-color 99999s}
   .field:autofill{-webkit-box-shadow:0 0 0 100px var(--field) inset; box-shadow:0 0 0 100px var(--field) inset;
     -webkit-text-fill-color:var(--ink); caret-color:var(--ink); filter:none; transition:background-color 99999s}   /* getrennt: ein unbekannter Selektor verwürfe sonst beide */
   textarea.field{min-height:110px; resize:vertical; line-height:1.5}
-  /* Eingaben kompakt (Andreas, 13.12.): zwei bzw. drei Zeilen, Längeres scrollt im Feld. */
+  /* Eingaben kompakt: zwei bzw. drei Zeilen, Längeres scrollt im Feld. */
   #enc-text{min-height:var(--pane-h); height:var(--pane-h)}
   textarea[id="dec-in"]{min-height:92px}   /* Attribut-Selektor: der Token-Wächter läse die ID-Schreibweise als Hex-Farbe */
   textarea.mono{font-family:var(--mono); font-size:13.5px}
   /* Ergebnis: drei Zeilen reichen zum Erkennen; Längeres scrollt im Feld (Größe ziehbar). */
   #enc-out{min-height:96px}   /* 3 Zeilen à 15px × 1,5 + Innenabstand — in px, damit Textblock (Mono, kleiner) gleich hoch ist */
-  /* Ergebnis nur zum Ansehen (Andreas, 13.12.): keine Eingabe-Optik, kein Ziehgriff, kein Cursor.
+  /* Ergebnis nur zum Ansehen: keine Eingabe-Optik, kein Ziehgriff, kein Cursor.
      1 Emoji groß wie ein Vorschaubild; bei gleicher Höhe, damit beim Trägerwechsel nichts springt. */
   textarea.out-view{background:var(--card2); border-style:dashed; resize:none; cursor:default; caret-color:transparent; height:96px}
   textarea.out-view:focus{outline:none; border-color:var(--muted)}
   textarea.out-view.big{font-size:44px; line-height:1.4; text-align:center; overflow:hidden; padding:8px}
-  /* Datei-Ergebnis (Andreas, 13.12.): nichts zum Abspielen oder Spielen — links Vorschau oder Symbol,
+  /* Datei-Ergebnis: nichts zum Abspielen oder Spielen — links Vorschau oder Symbol,
      rechts Dateiname und was zählt (Art, Größe, Länge). Gleich hoch wie das Text-Ergebnis. */
   .out-file{display:flex; align-items:center; gap:var(--sp-3); min-height:96px; padding:10px 12px;
     border:1px dashed var(--line); border-radius:10px; background:var(--card2)}
@@ -224,12 +246,12 @@
      Zeichen, Beschreibung des Ergebnisses beim Trägerwechsel). */
   #enc-out-cap{min-height:calc(2 * 1.45em)}
   @media (max-width:430px){ #enc-out-cap{min-height:calc(3 * 1.45em)} }
-  /* Rechter Sektor im Feld (Andreas, 13.12.): so breit wie zwei Symbole, Text läuft nie darunter.
+  /* Rechter Sektor im Feld: so breit wie zwei Symbole, Text läuft nie darunter.
      Oben ganz außen die Mülltonne (immer da, grau solange leer), links daneben Einfügen;
      unten rechts die Nutzlast als Zahl („4 KB“). Gleich aufgebaut wie die Kit-Widgets. */
   .box{position:relative}
   .box textarea{padding-right:84px; display:block}   /* block: sonst Grundlinien-Lücke unter dem Feld */
-  /* Feld-Knöpfe auf den Pixeln der Kit-Widgets (Andreas, 13.12.): 32 px, 7 px vom Rand, 4 px Abstand —
+  /* Feld-Knöpfe auf den Pixeln der Kit-Widgets: 32 px, 7 px vom Rand, 4 px Abstand —
      die Tonne steht über alle Reiter (Text, Datei, Sprachnachricht) an derselben Stelle. */
   .paste-btn, .copy-btn, .clear-btn{
     position:absolute; top:7px; right:7px; width:32px; height:32px; box-sizing:border-box; border:1px solid var(--line);
@@ -241,7 +263,7 @@
   .box-info{position:absolute; right:12px; bottom:9px; max-width:70px; font-size:12px; line-height:1.4; color:var(--muted);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; pointer-events:none}
   .box-info.warn{color:var(--err)}
-  /* Platzhalter mit Knopf (Andreas, 13.12.): „Klartext hier eintippen oder“ steht linksbündig genau dort, wo
+  /* Platzhalter mit Knopf: „Klartext hier eintippen oder“ steht linksbündig genau dort, wo
      getippter Text beginnt (Widget-Standard); nur die Teste-Pillen stehen mittig im übrigen Feld.
      Klicks auf den Text gehen ins Feld, nur die Knöpfe fangen sie. Nichts verschiebt sich. */
   .ph{position:absolute; inset:0 84px 0 0; display:flex; flex-direction:column; padding:14px 15px;
@@ -260,7 +282,7 @@
   .example-btn[hidden]{display:none}
   /* Beide Beispiele zusammen in einer eigenen Zeile unter dem Satz: so bricht nie ein Knopf allein um. */
   .ex-row{display:flex; justify-content:center; gap:6px}
-  /* „Teste …“ (Andreas, 13.12.): zwei Zeilen, nie drei — die Knöpfe brechen nicht um, oben und unten gleich viel Luft. */
+  /* „Teste …“: zwei Zeilen, nie drei — die Knöpfe brechen nicht um, oben und unten gleich viel Luft. */
   .ex-row .example-btn{white-space:nowrap; font-size:12.5px; padding:3px 9px; min-height:28px}
   .ex-row[hidden]{display:none}
   /* Kann der Browser die Zwischenablage nachweislich nicht lesen (API fehlt
@@ -286,7 +308,7 @@
   /* Unsichtbares username-Feld: Passwortmanager brauchen es als Kontonamen,
      Nutzer und Screenreader sollen es nie sehen. */
   .vh{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden}
-  /* Passwort (Andreas, 13.12.): wie die anderen Felder — rechts im Feld die Tonne ganz außen (immer da,
+  /* Passwort: wie die anderen Felder — rechts im Feld die Tonne ganz außen (immer da,
      grau solange leer), links daneben das Auge. Der Text läuft nie darunter. */
   .secret-row{position:relative}
   .secret-row .field{display:block; min-height:48px; padding-right:96px}
@@ -337,7 +359,7 @@
     border:1.5px dashed var(--line); border-radius:12px; padding:8px 10px}
   .drop.over{border-color:var(--accent); background:var(--card2)}
   .drop .file-name{flex:1 1 140px}
-  /* Vorschau im Datei-Rahmen (Andreas, 12.12.): ein kleines Bild bzw. ein Symbol für die Art der
+  /* Vorschau im Datei-Rahmen: ein kleines Bild bzw. ein Symbol für die Art der
      Datei, damit sofort sichtbar ist, dass etwas drin ist. Leer steht dort ein Hochlade-Symbol in
      derselben Größe. Klick öffnet die Datei zur Kontrolle, wo der Browser sie zeigen kann. */
   .thumb{flex:none; width:40px; height:40px; padding:0; display:flex; align-items:center; justify-content:center;
@@ -364,7 +386,7 @@
   .strength i.good{background:var(--ok)}
   .tip{font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5}
   .tip b{color:var(--ink)}
-  /* Hilfe-Popups (Andreas, 13.12.): Leitsatz + höchstens drei Punkte, Details per Link im ⓘ-Fenster.
+  /* Hilfe-Popups: Leitsatz + höchstens drei Punkte, Details per Link im ⓘ-Fenster.
      Im Popup erbt der Text die Popup-Schrift; die Liste rückt nur wenig ein. */
   .a2p-pop .tip{font-size:inherit; color:inherit; margin:0; line-height:inherit}
   .a2p-pop .tip > :last-child{margin-bottom:0}
@@ -395,14 +417,14 @@
      Statt acht gleich großer Karten: links eine kompakte Auswahl-Liste
      (Titel + Kurzbeschreibung), rechts das trägerspezifische Zusatz-UI
      bzw. eine Erklärung. Auf schmalen Schirmen untereinander. */
-  /* Feste Listenbreite (Andreas, 13.12.): sonst wandert das Feld rechts, je nachdem welche Träger links stehen. */
+  /* Feste Listenbreite: sonst wandert das Feld rechts, je nachdem welche Träger links stehen. */
   .carrier-split{display:grid; grid-template-columns:230px minmax(0,1fr);
     gap:16px; align-items:start}
   @media (max-width:639px){.carrier-split{grid-template-columns:1fr}}
-  /* Filter (Andreas, 13.12.): drei aufklappbare Pillen — wie es aussieht, was es ist, was es braucht.
+  /* Filter: drei aufklappbare Pillen — wie es aussieht, was es ist, was es braucht.
      Jede zeigt ihre Wahl; ein Klick klappt die zwei Möglichkeiten mit einer Zeile Erklärung auf. Die
      Wahl beschreibt immer den gewählten Träger: Standard ist versteckt · Text · sofort → 1 Emoji. */
-  /* Eine Linie, feste Spalten (Andreas, 13.12.): die Pillen bleiben gleich verteilt und springen nicht,
+  /* Eine Linie, feste Spalten: die Pillen bleiben gleich verteilt und springen nicht,
      wenn ihr Text wechselt; „Alle“ ist etwas schmaler. Zu langer Text endet mit …, nie in einer zweiten Zeile. */
   .chips{display:grid; grid-template-columns:minmax(0,.6fr) repeat(3, minmax(0,1.35fr)); gap:5px;
     max-width:640px; margin-bottom:var(--sp-3)}
@@ -414,7 +436,7 @@
     transform:translateY(-2px) rotate(45deg)}
   .chip:hover, .chip[aria-expanded="true"]{border-color:var(--accent)}
   .chip-all[aria-pressed="true"]{border-color:var(--accent); background:var(--field); color:var(--accent)}
-  /* Die drei Merkmale als Umschalter mit zwei Teilen (Review 13.12.): jede Wahl ein Tipp, kein Menü. In „Alle“ ist
+  /* Die drei Merkmale als Umschalter mit zwei Teilen: jede Wahl ein Tipp, kein Menü. In „Alle“ ist
      keine Hälfte gedrückt; ein Tipp filtert wieder. Am Handy zwei Spalten: Alle · Tarnung / Format · Persönlich. */
   .fseg{display:flex; min-width:0; border:1px solid var(--line); border-radius:999px; background:var(--field); padding:2px; gap:2px}
   .fseg button{flex:1 1 0; min-width:0; border:0; border-radius:999px; background:transparent; color:var(--muted);
@@ -443,7 +465,7 @@
   .carrier-top{margin-right:26px}
   .carrier-q.a2p-help{position:absolute; top:5px; right:6px}
   .pop-tag{float:right; margin:0 0 4px 10px}
-  /* Träger-„?“: Name, Leitsatz, drei feste Zeilen, dann + / − (Andreas, 14.12.) */
+  /* Träger-„?“: Name, Leitsatz, drei feste Zeilen, dann + / − */
   .a2p-pop .cp-name{margin:0 0 2px}
   .a2p-pop .cp-facts{display:grid; grid-template-columns:max-content minmax(0,1fr); gap:4px 10px; margin:0 0 8px}
   .a2p-pop .cp-facts dt{color:var(--muted)}
@@ -504,7 +526,7 @@
     /* Lange Namen („Eigenes Audio“) brechen um, statt unter das „?“ zu laufen; die Karten einer Reihe bleiben gleich hoch. */
     .carrier-cell{display:flex}
     .carrier-cell > .carrier{flex:1}
-    /* Kein zweiter Rahmen ums Detail (Andreas, 13.12.): das Datei-Feld ist so breit wie in Schritt 1. */
+    /* Kein zweiter Rahmen ums Detail: das Datei-Feld ist so breit wie in Schritt 1. */
     .carrier-detail{border:0; background:none; padding:0; min-height:0}
   }
 
@@ -533,7 +555,7 @@
   .verified[data-state="ok"]::first-letter{color:var(--ok)}
   .verified{margin-top:var(--sp-2)}
   .verified[data-state="fail"]{color:var(--err); font-weight:600}
-  /* Verschicken (Andreas, 12.12. abends): EIN großer, beschrifteter Knopf — Teilen, wo das Gerät es
+  /* Verschicken: EIN großer, beschrifteter Knopf — Teilen, wo das Gerät es
      kann, sonst Kopieren bzw. Herunterladen — und daneben ▾ mit den anderen Wegen. Jeder Weg sagt
      in einer zweiten Zeile, was er macht. Dieselbe Form trägt den Empfänger-Link. Ersetzt die drei
      gleich breiten Knöpfe vom Mittag: zu eng für eine Beschriftung, die erklärt. */
@@ -585,7 +607,7 @@
   .out-row > textarea{flex:1 1 auto; min-width:0}
   .out-row > .qr:not([hidden]) + textarea{height:auto}
   .out-row > .qr{flex:none; width:148px}
-  /* Für den Empfänger (Andreas, 13.12.): wie Schritt 4 — der QR-Code bestimmt die Höhe, das Feld fluchtet
+  /* Für den Empfänger: wie Schritt 4 — der QR-Code bestimmt die Höhe, das Feld fluchtet
      oben und unten mit ihm; am Handy untereinander. */
   .how-row{margin-top:var(--sp-3)}
   /* QR-Code drucken: auf dem Schirm unsichtbar; beim Drucken steht nur dieses Blatt da. */
@@ -695,7 +717,7 @@
 .a2p-fd-name { align-self: stretch; font-size: 12.5px; line-height: 18px; color: var(--a2p-muted, GrayText);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The preview: right of the button; empty only a faint dashed frame keeps its place (no icon). */
-/* Top edge on the button row, not centred on the frame (person, 2026-12-13): the column beside it is 74 px
+/* Top edge on the button row, not centred on the frame: the column beside it is 74 px
    (row 40 + line 18 + gaps + 4 px rule), so 18 px below the preview line it up with the row and the bin. */
 .a2p-fd-thumb { margin-block-end: 18px; position: relative; flex: none; inline-size: 56px; block-size: 56px; padding: 0; display: grid; place-items: center;
   overflow: hidden; border: 1px solid var(--a2p-line, GrayText); border-radius: 8px; background: none; color: var(--a2p-muted, GrayText); }
@@ -710,7 +732,7 @@
   background: color-mix(in srgb, var(--a2p-bg, Canvas) 75%, transparent); color: var(--a2p-fg, CanvasText); }
 .a2p-fd-thumb .a2p-fd-play svg { inline-size: 12px; block-size: 12px; fill: currentColor; stroke: none; margin-inline-start: 2px; }
 /* The right sector: paste and bin at the top (bin outermost), the info at the bottom. */
-/* Top edge flush with the 40 px buttons (person, 2026-12-13): border 1 + 10 = the row's 11 px. */
+/* Top edge flush with the 40 px buttons: border 1 + 10 = the row's 11 px. */
 .a2p-fd-tools { position: absolute; inset-block-start: 10px; inset-inline-end: 6px; display: flex; gap: 4px; }
 .a2p-fd-x, .a2p-fd-paste { position: relative; inline-size: 32px; block-size: 32px; padding: 0; display: grid; place-items: center; flex: none;
   border: 1px solid var(--a2p-line, GrayText); border-radius: 8px; background: none; color: var(--a2p-muted, GrayText); cursor: pointer; }
@@ -780,7 +802,7 @@
   .a2p-ar[data-state="live"] .a2p-ar-bar > i { animation: a2p-ar-pulse 1.2s ease-in-out infinite alternate; }
   @keyframes a2p-ar-pulse { from { opacity: .25; } to { opacity: .8; } }
 }
-/* Top edge flush with the 40 px buttons (person, 2026-12-13): border 1 + 10 = the row's 11 px. */
+/* Top edge flush with the 40 px buttons: border 1 + 10 = the row's 11 px. */
 .a2p-ar-tools { position: absolute; inset-block-start: 10px; inset-inline-end: 6px; display: flex; gap: 4px; }
 .a2p-ar-x { inline-size: 32px; block-size: 32px; padding: 0; display: grid; place-items: center; border: 1px solid var(--a2p-line, GrayText);
   border-radius: 8px; background: none; color: var(--a2p-muted, GrayText); cursor: pointer; }
@@ -936,21 +958,36 @@ html { scrollbar-gutter: stable; }   /* the scrollbar's room is always reserved:
 /* the tool's explainer and settings wait hidden until the frame moves them in */
 #a2p-tool-about, #a2p-tool-settings { display: none; }
 #a2p-info-body > #a2p-tool-about, #a2p-set-tool > #a2p-tool-settings { display: block; }
-/* toast: one status line, top layer, bottom centre */
+/* toast: one status line, top layer, bottom centre; at the top where the tool sets A2P_TOOL.toast = 'top' */
 .a2p-toast {
   position: fixed; inset: auto 0 20px; margin: 0 auto; inline-size: fit-content; box-sizing: border-box;   /* centred by margin: left:50% would halve the width on phones */
   max-inline-size: min(520px, calc(100vw - 32px)); padding: 10px 16px; border: 1px solid var(--a2p-line, GrayText);
   border-radius: 10px; background: var(--a2p-raise, Canvas); color: var(--a2p-fg, CanvasText);
   font: 14px/1.4 var(--a2p-font, system-ui, sans-serif); box-shadow: 0 10px 28px rgb(0 0 0 / .28);
 }
+#a2p-toast[data-edge="top"] { inset: max(4px, env(safe-area-inset-top)) 0 auto; --a2p-toast-out: calc(-100% - 40px); }
 .a2p-toast[data-kind="error"] { border-color: var(--a2p-danger); border-inline-start-width: 4px; }
 .a2p-toast .a2p-link { white-space: nowrap; }
-/* The toast slides up from the bottom edge and back down; a new message while it is up only changes
+/* a message the tool holds (A2P.hold): kind as a coloured edge and icon, an action and a close button */
+.a2p-toast[data-held] { border-inline-start-width: 4px; }
+.a2p-toast[data-held]:popover-open { display: flex; align-items: center; gap: 8px; padding-block: 4px; padding-inline-end: 4px; }
+.a2p-toast[data-held][data-kind="error"] { border-color: var(--a2p-danger); }
+.a2p-toast[data-held][data-kind="warn"] { border-color: var(--a2p-warn, #b98900); }
+.a2p-toast[data-held][data-kind="note"] { border-color: var(--a2p-accent, Highlight); }
+.a2p-toast-ic { flex: none; inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-kind="error"] > .a2p-toast-ic { color: var(--a2p-danger); }
+[data-kind="warn"] > .a2p-toast-ic { color: var(--a2p-warn, #b98900); }
+[data-kind="note"] > .a2p-toast-ic { color: var(--a2p-accent, Highlight); }
+.a2p-toast-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.a2p-toast-act, .a2p-toast-x { flex: none; min-block-size: 44px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.a2p-toast-act { padding: 0 6px; text-decoration: underline; }
+.a2p-toast-x { inline-size: 44px; padding: 0; font-size: 22px; line-height: 1; }
+/* The toast slides in from its edge and back out; a new message while it is up only changes
    the text. The update notice under the bar keeps its place. Without motion it simply appears. */
 @media (prefers-reduced-motion: no-preference) {
   #a2p-toast { transition: translate .32s cubic-bezier(.2, .8, .2, 1), opacity .32s ease, overlay .32s allow-discrete, display .32s allow-discrete; }
-  #a2p-toast:not(:popover-open) { translate: 0 calc(100% + 40px); opacity: 0; }
-  @starting-style { #a2p-toast:popover-open { translate: 0 calc(100% + 40px); opacity: 0; } }
+  #a2p-toast:not(:popover-open) { translate: 0 var(--a2p-toast-out, calc(100% + 40px)); opacity: 0; }
+  @starting-style { #a2p-toast:popover-open { translate: 0 var(--a2p-toast-out, calc(100% + 40px)); opacity: 0; } }
 }
 .a2p-ask-q { display: block; }   /* the question, then the link on its own line (menu and toast) */
 /* offline module: ⚙ → Updates, and the update notice under the bar (top layer, moves nothing) */
@@ -1215,7 +1252,15 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 <div class="a2p-pop" id="a2p-pop" popover="manual" role="note" aria-live="polite"></div>
 <div class="a2p-tip" id="a2p-tip" popover="manual" role="tooltip"></div>
 <!-- /WIDGET tool-frame -->
-<div class="wrap">
+<main class="wrap">
+  <h1 class="vh" data-i18n-html="page-h1">hushlock: Nachrichten auf dem eigenen Gerät verschlüsseln und entschlüsseln</h1>
+
+  <!-- Was das ist: die Zeile ist der erste Satz. Immer zugeklappt, gespeichert wird dazu nichts. -->
+  <details class="intro" id="intro">
+    <summary><span data-i18n-html="intro-h">Nachrichten verschlüsseln, nur auf deinem Gerät.</span></summary>
+    <p data-i18n-html="intro-text">Lesen kann sie nur, wer das Passwort kennt.
+      <a href="https://www.youtube.com/playlist?list=PLNr3P42bzxdw" target="_blank" rel="noopener noreferrer">Videos „hushlock explained“ (englisch)<span class="a2p-out" aria-hidden="true">↗</span></a></p>
+  </details>
 
   <div class="seg modes" role="tablist" aria-label="Modus">
     <button id="mode-enc" role="tab" aria-selected="true" aria-controls="panel-enc" type="button">Verschlüsseln</button>
@@ -1269,7 +1314,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
              autocomplete="username" aria-hidden="true" tabindex="-1">
       <div class="secret-row">
         <input id="enc-secret" class="field" type="password" autocomplete="current-password"
-               name="password" maxlength="64" placeholder="Dein geheimes Passwort" spellcheck="false"
+               name="password" placeholder="Dein geheimes Passwort" spellcheck="false"
                aria-label="Geheimes Passwort">
         <button class="icon-btn" id="enc-pw-copy" type="button" title="Passwort kopieren"
                 aria-label="Passwort kopieren" disabled></button>
@@ -1281,7 +1326,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
       </form>
       <div class="strength" role="presentation"><i id="enc-strength"></i></div>
       <p class="cap" id="enc-strength-label" role="status" aria-live="polite" data-level="0"><span class="pw-head">Stärke des Passworts</span><span>Knackzeit: —</span></p>
-      <div class="tip" id="enc-pw-tip" data-i18n-html="pw-tip" hidden><p><b>Dasselbe Passwort</b> braucht der Empfänger zum Entschlüsseln. Gespeichert wird nichts.</p><ul><li><b>Länge schlägt Komplexität:</b> ein langer, merkbarer Satz ist stärker als ein kurzes Passwort mit Sonderzeichen.</li><li><b>Knackzeit:</b> so lange bräuchten 10.000 Grafikkarten zum Durchprobieren. Gegen erratene oder geleakte Passwörter hilft sie nicht.</li><li><b>Weitergeben</b> nie zusammen mit der Nachricht.</li></ul><p><a href="#" data-jump="about-pw">Wie die Knackzeit gerechnet ist</a></p></div>
+      <div class="tip" id="enc-pw-tip" data-i18n-html="pw-tip" hidden><p><b>Dasselbe Passwort</b> braucht der Empfänger. hushlock speichert es nicht.</p><ul><li><b>Ein langer Satz</b> schlägt Sonderzeichen.</li><li><b>Knackzeit:</b> 10.000 Grafikkarten probieren durch; Erratenes zählt nicht.</li><li><b>Nie</b> mit der Nachricht weitergeben.</li></ul><p>Speichert der Browser es, liegt es je nach Einstellung in deinem Google-, Apple- oder Mozilla-Konto. Heikles: nicht speichern.</p><p><a href="#" data-jump="about-pw">Wie die Knackzeit gerechnet ist</a></p></div>
     </div>
 
     <div class="card acc closed" id="enc-step3">
@@ -1384,7 +1429,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
       <a id="enc-dlzip" download hidden></a>
     </div>
 
-    <!-- Optional, zugeklappt. Für den Empfänger (Andreas, 13.12.): erklärt ihm das Prinzip — wo hushlock ist,
+    <!-- Optional, zugeklappt. Für den Empfänger: erklärt ihm das Prinzip — wo hushlock ist,
          wie man entschlüsselt. Die Nachricht selbst geht in Schritt 4 (bequem: Träger „Link & QR“). -->
     <details class="card opt" id="enc-link-card">
       <summary><span>Für den Empfänger</span><span class="opt-tag">optional</span><button class="a2p-help" type="button" data-a2p-help="link-help"></button></summary>
@@ -1409,7 +1454,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 
     <details class="card opt" id="enc-clean-card">
       <summary><span>Aufräumen</span><span class="opt-tag">optional</span><button class="a2p-help" type="button" data-a2p-help="enc-clean-card-help"></button></summary>
-      <div class="tip" id="enc-clean-card-help" data-i18n-html="clean-lead" hidden><p><b>Leert dieses Formular:</b> Nachricht, Passwort, Dateien, Aufnahmen, Ergebnisse und die Zwischenablage, falls hushlock zuletzt hineinkopiert hat. Gespeichert war ohnehin nichts.</p><p><b>Das erreicht hushlock nicht:</b></p><ul><li>heruntergeladene Dateien (Download-Ordner)</li><li>die Nachricht im Chat (dort „für alle löschen“)</li><li>ein Passwort im Passwortmanager</li></ul></div>
+      <div class="tip" id="enc-clean-card-help" data-i18n-html="clean-lead" hidden><p><b>Leert dieses Formular:</b> Nachricht, Passwort, Dateien, Aufnahmen, Ergebnisse und die Zwischenablage, falls hushlock zuletzt hineinkopiert hat. hushlock selbst hatte nichts davon gespeichert.</p><p><b>Das erreicht hushlock nicht:</b></p><ul><li>heruntergeladene Dateien (Download-Ordner)</li><li>die Nachricht im Chat (dort „für alle löschen“)</li><li>ein Passwort im Passwortmanager</li></ul></div>
       <div class="opt-body">
         <button class="btn" type="button" data-wipe="enc"><span class="a2p-swap"><span data-on>Leeren</span><span>Zum Leeren nochmal klicken</span></span></button>
       </div>
@@ -1449,13 +1494,13 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
     <div class="card acc" id="dec-secret-card">
       <div class="step-h"><span class="step-n">2</span><h2><button class="acc-btn" type="button" aria-expanded="true">Geheimes Passwort<span class="acc-chev" aria-hidden="true"></span></button></h2><span class="step-off" id="dec-secret-off" hidden>nicht nötig</span><span class="acc-sum" id="dec-sum2" hidden></span>
         <button class="a2p-help" type="button" data-a2p-help="dec-pw-tip"></button></div>
-      <div class="tip" id="dec-pw-tip" data-i18n-html="dec-pw-tip" hidden><p><b>Dasselbe Passwort</b> wie beim Verschlüsseln. Gespeichert wird nichts.</p><p>Ein QR-Code oder Bild ohne hushlock-Nachricht braucht keins; dann ist dieser Schritt ausgegraut.</p></div>
+      <div class="tip" id="dec-pw-tip" data-i18n-html="dec-pw-tip" hidden><p><b>Dasselbe Passwort</b> wie beim Verschlüsseln. hushlock selbst speichert es nicht.</p><p>Bietet dein Browser an, es zu speichern, liegt es je nach Einstellung auch in deinem Google-, Apple- oder Mozilla-Konto. Für ganz Heikles: nicht speichern.</p><p>Ein QR-Code oder Bild ohne hushlock-Nachricht braucht keins; dann ist dieser Schritt ausgegraut.</p></div>
       <form class="secret-form" id="dec-secret-form">
       <input class="vh" type="text" name="username" value="hushlock"
              autocomplete="username" aria-hidden="true" tabindex="-1">
       <div class="secret-row">
         <input id="dec-secret" class="field" type="password" autocomplete="current-password"
-               name="password" maxlength="64" placeholder="Dein geheimes Passwort" spellcheck="false"
+               name="password" placeholder="Dein geheimes Passwort" spellcheck="false"
                aria-label="Geheimes Passwort">
         <button class="icon-btn" id="dec-eye" type="button" title="Anzeigen"
                 aria-label="Passwort anzeigen oder verbergen">👁</button>
@@ -1476,7 +1521,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
         <p class="cap" id="dec-count"></p>
         <div id="dec-list"></div>
       </div>
-      <!-- Wie unten in Schritt 4 (Andreas, 13.12.): links das grüne Ergebnis, rechts in der Ecke der Weg zurück. -->
+      <!-- Wie unten in Schritt 4: links das grüne Ergebnis, rechts in der Ecke der Weg zurück. -->
       <div class="verified-row" id="dec-done-row" hidden>
         <p class="verified is-green" id="dec-verified" data-state="ok"></p>
         <button class="link-btn" id="dec-note-back" type="button" hidden>Zurück zum Verschlüsseln</button>
@@ -1485,7 +1530,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 
     <details class="card opt" id="dec-clean-card">
       <summary><span>Aufräumen</span><span class="opt-tag">optional</span><button class="a2p-help" type="button" data-a2p-help="dec-clean-card-help"></button></summary>
-      <div class="tip" id="dec-clean-card-help" data-i18n-html="clean-lead" hidden><p><b>Leert dieses Formular:</b> Nachricht, Passwort, Dateien, Aufnahmen, Ergebnisse und die Zwischenablage, falls hushlock zuletzt hineinkopiert hat. Gespeichert war ohnehin nichts.</p><p><b>Das erreicht hushlock nicht:</b></p><ul><li>heruntergeladene Dateien (Download-Ordner)</li><li>die Nachricht im Chat (dort „für alle löschen“)</li><li>ein Passwort im Passwortmanager</li></ul></div>
+      <div class="tip" id="dec-clean-card-help" data-i18n-html="clean-lead" hidden><p><b>Leert dieses Formular:</b> Nachricht, Passwort, Dateien, Aufnahmen, Ergebnisse und die Zwischenablage, falls hushlock zuletzt hineinkopiert hat. hushlock selbst hatte nichts davon gespeichert.</p><p><b>Das erreicht hushlock nicht:</b></p><ul><li>heruntergeladene Dateien (Download-Ordner)</li><li>die Nachricht im Chat (dort „für alle löschen“)</li><li>ein Passwort im Passwortmanager</li></ul></div>
       <div class="opt-body">
         <button class="btn" type="button" data-wipe="dec"><span class="a2p-swap"><span data-on>Leeren</span><span>Zum Leeren nochmal klicken</span></span></button>
       </div>
@@ -1494,7 +1539,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 
   <!-- ══ KANAL-TEST ═════════════════════════════════════════════════════ -->
   <section id="panel-probe" role="tabpanel" aria-labelledby="mode-probe" hidden>
-    <!-- Kanal-Test als ein Ablauf (Andreas, 13.12.): Träger wählen → an dich selbst schicken → Zurückgekommenes
+    <!-- Kanal-Test als ein Ablauf: Träger wählen → an dich selbst schicken → Zurückgekommenes
          einfügen. Erklärungen stehen im ?, der Probetext nur aufklappbar. -->
     <div class="dec-note" id="probe-note" role="status" hidden><span class="note-ok" id="probe-note-ok" aria-hidden="true" hidden>✓</span><span class="note-text" id="probe-note-text"></span></div>
     <div class="card acc" id="probe-step1">
@@ -1508,13 +1553,13 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
         <button id="pk-file"  role="tab" aria-selected="false" type="button" data-probe-kind="file">Datei</button>
       </div>
       <p class="hint" id="probe-what"></p>
-      <!-- Die Testdatei, wie sie verschickt wird (Andreas, 13.12.): Vorschau wie das Datei-Ergebnis beim Verschlüsseln. -->
+      <!-- Die Testdatei, wie sie verschickt wird: Vorschau wie das Datei-Ergebnis beim Verschlüsseln. -->
       <div class="out-file probe-show" id="probe-file-prev" hidden>
         <img class="out-thumb" id="probe-prev-thumb" alt="Vorschau des Testbilds" hidden>
         <span class="ico" id="probe-prev-ico" aria-hidden="true"></span>
         <span class="out-meta"><span class="out-name" id="probe-prev-name"></span><span class="out-info" id="probe-prev-info"></span></span>
       </div>
-      <!-- Die Probe steht sichtbar da (Andreas, 13.12.), so hoch wie die Vorschau einer Testdatei:
+      <!-- Die Probe steht sichtbar da, so hoch wie die Vorschau einer Testdatei:
            beim Wechsel zwischen Text, Bild, Audio und Datei rückt nichts darunter. -->
       <div class="box probe-show" id="probe-text-show">
         <textarea id="probe-out" class="field mono" readonly aria-label="Probe zum Verschicken"></textarea>
@@ -1557,7 +1602,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
     <p>Nachrichten und Dateien sicher verschlüsseln, direkt auf dem Gerät — und als Text, Emoji, Link &amp; QR oder Audionachricht verschicken.</p>
     <p data-i18n-html="help-intro"><b>hushlock verschlüsselt Nachrichten komplett auf deinem Gerät.</b>
       AES-256-GCM über die Web-Crypto-Schnittstelle des Browsers; kein Server,
-      kein Konto, kein Byte verlässt das Gerät. Passwort vergessen → Nachricht
+      kein Konto. Nachrichten, Dateien und Passwörter verlassen das Gerät nie. Passwort vergessen → Nachricht
       unwiederbringlich weg.</p>
     <h3>Die drei Bereiche</h3>
     <p data-i18n-html="help-areas"><b>Verschlüsseln:</b> Inhalt (Text, Datei oder Audionachricht) → Passwort →
@@ -1588,9 +1633,9 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
       Audio und Datei immer als
       <b>Datei-Anhang</b> verschicken, nie „als Foto“ oder Sprachnachricht (Neukomprimierung zerstört die Nutzlast).</p>
     <h3 id="about-pw">Geheimes Passwort</h3>
-    <p data-i18n-html="help-pw">1–64 Zeichen (Details unter <a href="#" data-jump="about-limits">Grenzen</a>). <b>Länge schlägt Komplexität:</b> ein langer,
+    <p data-i18n-html="help-pw">1–256 Zeichen; Umlaute gelten auf jedem Gerät gleich (Details unter <a href="#" data-jump="about-limits">Grenzen</a>). <b>Länge schlägt Komplexität:</b> ein langer,
       merkbarer Satz ist stärker als ein kurzes Passwort mit Sonderzeichen. Die
-      Stärke-Anzeige schätzt echte Vielfalt, nicht bloß Länge.</p>
+      Stärke-Anzeige schätzt echte Vielfalt, nicht bloß Länge. hushlock selbst speichert das Passwort nicht. Bietet dein Browser an, es zu speichern, liegt es je nach Einstellung auch in deinem Google-, Apple- oder Mozilla-Konto. Für ganz Heikles: nicht speichern.</p>
     <p data-i18n-html="help-crack"><b>Knackzeit:</b> geschätzt für einen Angreifer mit ~10.000 High-End-Grafikkarten (≈ 200 Mio. Versuche/s gegen die PBKDF2-Härtung mit 600.000 Runden), im Schnitt über den halben Schlüsselraum. Sie gilt fürs Durchprobieren, nicht für erratene oder geleakte Passwörter. <b>Was 10.000 GPUs bedeuten</b> (bewusst untere Abschätzung): Anschaffung ≥ 15 Mio. € allein für die Karten; Betrieb ~4,5 Megawatt, der Strombedarf einer Kleinstadt, bei Industriestrom (~10 ct/kWh) ab ~450 € Strom pro Stunde. Ein 60-Bit-Passwort (≈ 90 Jahre Rechnen) kostet damit allein an Strom über 300 Mio. €; Server, Kühlung und Hallen kommen noch obendrauf.</p>
     <h3 id="about-send">Verschicken</h3>
     <p data-i18n-html="help-send"><b>Text als Datei:</b> ▾ → <b>Als Datei teilen</b> schickt den Text als .txt-Anhang. So kommen unsichtbare Zeichen auch an, wenn ein Messenger sie aus dem Chat entfernt (das misst der Kanal-Test). <b>Bild und Aufnahme</b> am sichersten <b>als ZIP</b> (▾) oder herunterladen und im Messenger als Dokument anhängen: Als Foto oder Sprachnachricht rechnet der Messenger sie neu, und die Nachricht ist weg. Android teilt keine ZIP-Dateien, ein iPhone schon. <b>Selbst ausprobieren</b> öffnet Entschlüsseln mit deinem Ergebnis und dem Passwort, so wie es der Empfänger sieht: Er öffnet hushlock, wählt <b>Entschlüsseln</b> und gibt dasselbe Passwort ein.</p>
@@ -1642,7 +1687,8 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
     </details>
   </section>
 
-</div>
+</main>
+<footer>
 <!-- WIDGET tool-frame v2 · legal -->
 <p class="a2p-legal" id="a2p-legal">
   <a class="a2p-link" id="a2p-licence" href="https://aim-to-pace.ai/en/terms/" target="_blank" rel="noopener noreferrer">Licence</a>
@@ -4934,131 +4980,212 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 })();
 
 /* ---------- A2P_QR: read a QR code from a picture, including the hidden payload ----------
-   A2P_QR.read(source) → Promise<null | result>
+   A2P_QR.read(source, { signal }) → Promise<null | result>   (searches in a worker; signal cancels)
      source: Blob/File, ImageBitmap, HTMLImageElement, HTMLCanvasElement or ImageData
      result: { text, bytes, version, codewords, hidden }
        text      the public content as a scanner shows it
        bytes     the public content as bytes
        version   QR version 1..40
        codewords the data codewords after error correction (Uint8Array)
-       hidden    { state: 'found', bytes, text } · { state: 'none' } · { state: 'damaged' }
+       hidden    { state: 'found', bytes, text, fn } · { state: 'none' } · { state: 'damaged' }
                  text is null when the hidden bytes are not valid UTF-8
    A2P_QR.hiddenFrom(codewords, endBit) and A2P_QR.crc8(bytes) are the parts, for tests.
 
    Hidden payload (QR generator of the offline-html-kit, pages/qr-code): directly after the public
    data, its terminator and the padding to the next byte, before the 0xEC 0x11 fill:
      0xA5 0x5A · len (1 byte, UTF-8 byte count, 0..255) · len bytes UTF-8 · CRC-8 over len + bytes
+     With a function at reading: 0xA5 0x5B · function (1 byte) · len · bytes · CRC-8 over function + len + bytes.
+     hidden.fn is its name: 1 append, 2 message, 3 subject, 4 note, 5 nickname, 6 place; any other byte is 'show'.
+     What the reading page does with a function is its own decision; it never changes a target (number, address, host).
    CRC-8: polynomial 0x07, start 0x00, MSB first, no reflection, no final XOR.
    Not encrypted: anyone who knows the format reads it. */
 const A2P_QR = (() => {
-  function crc8(list) {
-    let c = 0;
-    for (const b of list) {
-      c ^= b;
-      for (let i = 0; i < 8; i++) c = (c & 0x80 ? (c << 1) ^ 0x07 : c << 1) & 0xff;
-    }
-    return c;
-  }
-  // Search from the end of the public data; the magic is only an anchor, the CRC decides.
-  function hiddenFrom(codewords, endBit) {
-    const w = codewords;
-    let seen = false;
-    for (let i = Math.max(0, Math.floor((endBit || 0) / 8)); i + 3 < w.length; i++) {
-      if (w[i] !== 0xa5 || w[i + 1] !== 0x5a) continue;
-      seen = true;
-      const len = w[i + 2];
-      if (i + 3 + len >= w.length) continue;
-      const body = Array.prototype.slice.call(w, i + 2, i + 3 + len);
-      if (crc8(body) !== w[i + 3 + len]) continue;
-      const bytes = Uint8Array.from(body.slice(1));
-      let text = null;
-      try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { /* not UTF-8: bytes only */ }
-      return { state: 'found', bytes, text };
-    }
-    return { state: seen ? 'damaged' : 'none' };
-  }
-  function fromImageData(d) {
-    const r = A2P_jsQR(d.data, d.width, d.height);
-    if (!r || !r.codewords) return null;
-    return {
-      text: r.data, bytes: Uint8Array.from(r.binaryData), version: r.version,
-      codewords: Uint8Array.from(r.codewords), hidden: hiddenFrom(r.codewords, r.endBit),
-    };
-  }
-  // Always on white (a transparent PNG would read as black). With pad, a quiet zone is added for
-  // codes cut tight to their edge; a photo reads better without it (the white frame next to a grey
-  // background confuses the finder search).
-  function attempt(src, w, h, side, padded) {
-    const k = Math.min(1, side / Math.max(w, h));
-    const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
-    const pad = padded ? Math.round(Math.max(cw, ch) * 0.08) + 8 : 0;
-    const c = document.createElement('canvas');
-    c.width = cw + 2 * pad; c.height = ch + 2 * pad;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.fillStyle = '#fff';
-    x.fillRect(0, 0, c.width, c.height);
-    x.imageSmoothingEnabled = k < 1;
-    x.drawImage(src, pad, pad, cw, ch);
-    return fromImageData(x.getImageData(0, 0, c.width, c.height));
-  }
-  // Fallback for styled codes straight from a generator (dots, rounded corners, a picture in the
-  // code): jsQR's finder search fails on them, although every module centre is right. Takes the
-  // dark bounding box as the code, the module size from the top edge of the top-left finder
-  // (7 modules), samples each module centre and hands jsQR a clean square-module copy.
-  // Works on screenshots and downloads (straight, unrotated), not on photos.
-  function fromGrid(src, w, h) {
-    const k = Math.min(1, 1600 / Math.max(w, h));
-    const W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k));
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const x = c.getContext('2d', { willReadFrequently: true });
-    x.fillStyle = '#fff';
-    x.fillRect(0, 0, W, H);
-    x.drawImage(src, 0, 0, W, H);
-    const d = x.getImageData(0, 0, W, H).data;
-    const dark = (px, py) => {
-      const i = (Math.min(H - 1, Math.max(0, Math.round(py))) * W + Math.min(W - 1, Math.max(0, Math.round(px)))) * 4;
-      return d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 128;
-    };
-    let x0 = W, x1 = -1, y0 = H, y1 = -1;
-    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) if (dark(px, py)) {
-      if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
-    }
-    const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-    if (bw < 21 || Math.abs(bw - bh) > bw * 0.03) return null;        // not a straight square code
-    let run = 0;                                                       // longest first dark run near the top
-    for (let py = y0; py < y0 + bh * 0.08; py++) {
-      let px = x0;
-      while (px <= x1 && !dark(px, py)) px++;
-      if (px > x0 + bw * 0.08) continue;
-      let n = 0;
-      while (px + n <= x1 && dark(px + n, py)) n++;
-      if (n > run) run = n;
-    }
-    if (!run) return null;
-    const est = bw / (run / 7);
-    const sizes = [];
-    for (let v = 1; v <= 40; v++) sizes.push(17 + 4 * v);
-    sizes.sort((a, b) => Math.abs(a - est) - Math.abs(b - est));
-    for (const N of sizes.slice(0, 3)) {
-      const S = 4, q = 4, side = (N + 2 * q) * S;
-      const g = document.createElement('canvas');
-      g.width = g.height = side;
-      const y = g.getContext('2d', { willReadFrequently: true });
-      y.fillStyle = '#fff';
-      y.fillRect(0, 0, side, side);
-      y.fillStyle = '#000';
-      const pw = bw / N, ph = bh / N;
-      for (let r = 0; r < N; r++) for (let m = 0; m < N; m++) {
-        if (dark(x0 + (m + 0.5) * pw, y0 + (r + 0.5) * ph)) y.fillRect((m + q) * S, (r + q) * S, S, S);
+  /* The reading itself, in one function: it runs on the page and, from its own text, in a worker,
+     where a large photo takes its seconds without stopping the page. */
+  function core(jsQR, makeCanvas) {
+    function crc8(list) {
+      let c = 0;
+      for (const b of list) {
+        c ^= b;
+        for (let i = 0; i < 8; i++) c = (c & 0x80 ? (c << 1) ^ 0x07 : c << 1) & 0xff;
       }
-      const res = fromImageData(y.getImageData(0, 0, side, side));
-      if (res) return res;
+      return c;
     }
-    return null;
+    // Search from the end of the public data; the magic is only an anchor, the CRC decides.
+    // 0xA5 0x5A: text only (show). 0xA5 0x5B: one function byte before the length; an unknown function reads as "show".
+    const HIDDEN_FNS = ['show', 'append', 'message', 'subject', 'note', 'nickname', 'place'];
+    function hiddenFrom(codewords, endBit) {
+      const w = codewords;
+      let seen = false;
+      for (let i = Math.max(0, Math.floor((endBit || 0) / 8)); i + 3 < w.length; i++) {
+        if (w[i] !== 0xa5 || (w[i + 1] !== 0x5a && w[i + 1] !== 0x5b)) continue;
+        seen = true;
+        const head = w[i + 1] === 0x5b ? 2 : 1;              // bytes before the text: (function,) length
+        const len = w[i + 1 + head], end = i + 2 + head + len;
+        if (end >= w.length) continue;
+        const body = Array.prototype.slice.call(w, i + 2, end);
+        if (crc8(body) !== w[end]) continue;
+        const bytes = Uint8Array.from(body.slice(head));
+        let text = null;
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { /* not UTF-8: bytes only */ }
+        return { state: 'found', bytes, text, fn: (head === 2 && HIDDEN_FNS[body[0]]) || 'show' };
+      }
+      return { state: seen ? 'damaged' : 'none' };
+    }
+    function fromImageData(d) {
+      const r = jsQR(d.data, d.width, d.height);
+      if (!r || !r.codewords) return null;
+      return {
+        text: r.data, bytes: Uint8Array.from(r.binaryData), version: r.version,
+        codewords: Uint8Array.from(r.codewords), hidden: hiddenFrom(r.codewords, r.endBit),
+      };
+    }
+    // Always on white (a transparent PNG would read as black). With pad, a quiet zone is added for
+    // codes cut tight to their edge; a photo reads better without it (the white frame next to a grey
+    // background confuses the finder search).
+    function attempt(src, w, h, side, padded) {
+      const k = Math.min(1, side / Math.max(w, h));
+      const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      const pad = padded ? Math.round(Math.max(cw, ch) * 0.08) + 8 : 0;
+      const c = makeCanvas();
+      c.width = cw + 2 * pad; c.height = ch + 2 * pad;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingEnabled = k < 1;
+      x.drawImage(src, pad, pad, cw, ch);
+      return fromImageData(x.getImageData(0, 0, c.width, c.height));
+    }
+    // Fallback for styled codes straight from a generator (dots, rounded corners, a picture in the
+    // code): jsQR's finder search fails on them, although every module centre is right. Takes the
+    // dark bounding box as the code, the module size from the top edge of the top-left finder
+    // (7 modules), samples each module centre and hands jsQR a clean square-module copy.
+    // Works on screenshots and downloads (straight, unrotated), not on photos.
+    function fromGrid(src, w, h) {
+      const k = Math.min(1, 1600 / Math.max(w, h));
+      const W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k));
+      const c = makeCanvas();
+      c.width = W; c.height = H;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, W, H);
+      x.drawImage(src, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data;
+      const dark = (px, py) => {
+        const i = (Math.min(H - 1, Math.max(0, Math.round(py))) * W + Math.min(W - 1, Math.max(0, Math.round(px)))) * 4;
+        return d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 128;
+      };
+      let x0 = W, x1 = -1, y0 = H, y1 = -1;
+      for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) if (dark(px, py)) {
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+      if (bw < 21 || Math.abs(bw - bh) > bw * 0.03) return null;        // not a straight square code
+      let run = 0;                                                       // longest first dark run near the top
+      for (let py = y0; py < y0 + bh * 0.08; py++) {
+        let px = x0;
+        while (px <= x1 && !dark(px, py)) px++;
+        if (px > x0 + bw * 0.08) continue;
+        let n = 0;
+        while (px + n <= x1 && dark(px + n, py)) n++;
+        if (n > run) run = n;
+      }
+      if (!run) return null;
+      const est = bw / (run / 7);
+      const sizes = [];
+      for (let v = 1; v <= 40; v++) sizes.push(17 + 4 * v);
+      sizes.sort((a, b) => Math.abs(a - est) - Math.abs(b - est));
+      for (const N of sizes.slice(0, 3)) {
+        const S = 4, q = 4, side = (N + 2 * q) * S;
+        const g = makeCanvas();
+        g.width = g.height = side;
+        const y = g.getContext('2d', { willReadFrequently: true });
+        y.fillStyle = '#fff';
+        y.fillRect(0, 0, side, side);
+        y.fillStyle = '#000';
+        const pw = bw / N, ph = bh / N;
+        for (let r = 0; r < N; r++) for (let m = 0; m < N; m++) {
+          if (dark(x0 + (m + 0.5) * pw, y0 + (r + 0.5) * ph)) y.fillRect((m + q) * S, (r + q) * S, S, S);
+        }
+        const res = fromImageData(y.getImageData(0, 0, side, side));
+        if (res) return res;
+      }
+      return null;
+    }
+    // One step per next(), so a page without a worker can draw in between; the return value is the find.
+    function* search(src, w, h) {
+      // Sizes: about 800 px first (fast, smooths photo noise), then smaller and larger ones.
+      const big = Math.max(w, h);
+      const sides = [800, 500, 1200, 1800, 2600].filter((x, i) => i === 0 || x < big * 1.2);
+      for (const padded of [false, true]) {
+        for (const side of sides) {
+          const r = attempt(src, w, h, side, padded);
+          if (r) return r;
+          yield;
+        }
+      }
+      return fromGrid(src, w, h);
+    }
+    return { crc8, hiddenFrom, fromImageData, search };
   }
-  async function read(source) {
-    if (typeof ImageData !== 'undefined' && source instanceof ImageData) return fromImageData(source);
+  const here = core(A2P_jsQR, () => document.createElement('canvas'));
+
+  /* The worker is built from this script's own text (the decoder and core), so a single file that
+     runs from disk needs no second file. It needs "worker-src blob:" in a Content-Security-Policy;
+     where that, a worker or OffscreenCanvas is missing, the page reads by itself, step by step. */
+  const SCRIPT = typeof document !== 'undefined' && document.currentScript;
+  let workerUrl = '', noWorker = false;
+  function workerSource() {
+    const own = SCRIPT.textContent, a = own.indexOf('const A2P_jsQR = (function() {'), z = own.indexOf('/* ---------- A2P_QR: read', a);
+    if (a < 0 || z < 0) throw new Error('reader not found');
+    return own.slice(a, z) + '\nconst reader = (' + core + ')(A2P_jsQR, () => new OffscreenCanvas(1, 1));\n' +
+      `onmessage = async (e) => {
+        let bmp = e.data.bitmap;
+        try { bmp = bmp || await createImageBitmap(e.data.blob); } catch { postMessage({ notAnImage: true }); return; }
+        try {
+          let r = null;
+          if (bmp.width && bmp.height) {
+            const go = reader.search(bmp, bmp.width, bmp.height);
+            let s = go.next();
+            while (!s.done) s = go.next();
+            r = s.value;
+          }
+          postMessage({ r });
+        } catch (err) { postMessage({ error: String(err) }); }
+      };`;
+  }
+  /* → { r } · { notAnImage } · { aborted } · null (no worker here: the page has to read) */
+  async function inWorker(source, signal) {
+    if (noWorker || !SCRIPT || typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return null;
+    let msg;
+    if (typeof Blob !== 'undefined' && source instanceof Blob) msg = { blob: source };
+    else msg = { bitmap: await createImageBitmap(source) };
+    if (signal && signal.aborted) return { aborted: true };
+    let worker;
+    try {
+      workerUrl = workerUrl || URL.createObjectURL(new Blob([workerSource()], { type: 'text/javascript' }));
+      worker = new Worker(workerUrl);
+    } catch { noWorker = true; return null; }
+    return new Promise((done) => {
+      const end = (r) => { if (signal) signal.removeEventListener('abort', stop); worker.terminate(); done(r); };
+      const stop = () => end({ aborted: true });
+      const fail = () => { noWorker = true; end(null); };
+      worker.onmessage = (e) => (e.data.error ? fail() : end(e.data));
+      worker.onerror = (e) => { e.preventDefault(); fail(); };
+      if (signal) signal.addEventListener('abort', stop);
+      try { worker.postMessage(msg, msg.bitmap ? [msg.bitmap] : []); } catch { fail(); }
+    });
+  }
+  /* o.signal (AbortSignal): a cancelled search returns null. A blob that is no picture rejects. */
+  async function read(source, o) {
+    const signal = o && o.signal;
+    if (signal && signal.aborted) return null;
+    if (typeof ImageData !== 'undefined' && source instanceof ImageData) return here.fromImageData(source);
+    const got = await inWorker(source, signal);
+    if (got) {
+      if (got.notAnImage) throw new Error('not a picture');
+      return got.r || null;
+    }
     let src = source, close = null;
     if (typeof Blob !== 'undefined' && source instanceof Blob) {
       src = await createImageBitmap(source);
@@ -5067,19 +5194,15 @@ const A2P_QR = (() => {
     try {
       const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
       if (!w || !h) return null;
-      // Sizes: about 800 px first (fast, smooths photo noise), then smaller and larger ones.
-      const big = Math.max(w, h);
-      const sides = [800, 500, 1200, 1800, 2600].filter((x, i) => i === 0 || x < big * 1.2);
-      for (const padded of [false, true]) {
-        for (const side of sides) {
-          const r = attempt(src, w, h, side, padded);
-          if (r) return r;
-        }
+      const go = here.search(src, w, h);
+      for (let s = go.next(); ; s = go.next()) {
+        if (s.done) return s.value;
+        await new Promise((ok) => setTimeout(ok, 0));
+        if (signal && signal.aborted) return null;
       }
-      return fromGrid(src, w, h);
     } finally { if (close) close(); }
   }
-  return { read, hiddenFrom, crc8 };
+  return { read, hiddenFrom: here.hiddenFrom, crc8: here.crc8 };
 })();
 // /WIDGET qr-read
 // WIDGET file-drop v4 · js
@@ -5179,7 +5302,9 @@ const A2P_FileDrop = (() => {
         };
         v.src = url;
       } else thumb.replaceChildren(svg(ICON[k]));
-      const open = k === 'image' || /^(audio|video|text)\/|^application\/pdf$/.test(f.type || '');
+      // A blob opened in a tab is a page of this origin: only types that cannot be one. Decided by the
+      // type the browser will serve, never by the name; HTML, XML and SVG stay closed.
+      const open = /^(text\/plain|image\/(png|jpeg|gif|webp|bmp|avif)|application\/pdf|(audio|video)\/(?!.*xml)[\w.+-]+)$/i.test((f.type || '').split(';')[0].trim());
       thumb.disabled = !open;
       thumb.setAttribute('aria-label', open ? lab.open : f.name || lab.noFile);
       tip(thumb, open ? lab.open : '');
@@ -5806,17 +5931,17 @@ const A2P_TOOL = {
     en: 'hushlock by Andreas Schnorr · aim-to-pace.ai · AGPL-3.0 · no warranty',
     de: 'hushlock von Andreas Schnorr · aim-to-pace.ai · AGPL-3.0 · ohne Gewähr',
   },
-  // No offline copy (Andreas, 2026-12-18): a copy made in the browser is never byte-identical with the
+  // No offline copy: a copy made in the browser is never byte-identical with the
   // release file, so its SHA-256 could not be checked. Offline use = the installed app (offline module).
   offlineCopy: false,
   // The release this file is. "Check version" (menu and ⓘ → Version) checks the stored copy against it in a
   // dialog; this page itself makes no request. Change release and built with every release, then
   // npm run hushlock:stamp (it writes release and SHA-256 into sw.js); scripts/hushlock-release.mjs checks them.
-  release: '2026.12.19.4', built: '2026-12-19',
+  release: '2026.12.20', built: '2026-12-20',
   repo: 'aim-to-pace/hushlock',   // the public releases: where "Check version" sends for the second opinion
   home: 'https://hushlock.aim-to-pace.ai/',   // its own address: links of this file that mean "the tool"
   offlineTry: { en: 'Encrypt something.', de: 'Etwas verschlüsseln.' },   // step 3 of the offline check
-  menu: { en: 'Offline', de: 'Offline' },   // not "Export": results leave in step 4 (Andreas, 2026-12-18)
+  menu: { en: 'Offline', de: 'Offline' },   // not "Export": results leave in step 4
   pwa: { sw: 'sw.js' },           // offline module of the frame: installable, ⚙ → Updates
 };
 // WIDGET tool-frame v2 · js
@@ -6331,14 +6456,65 @@ const A2P = (() => {
   }
 
   /* ---------- toast ---------- */
-  let toastTimer = 0;
+  /* One element for everything. A tool may hold a message there (A2P.hold): it stays until the tool releases
+     it, and a passing say() hands the place back to it. Without hold() nothing here behaves differently. */
+  let toastTimer = 0, msgHeld = null, passing = false, toastHome = null;
+  if (TOOL.toast === 'top') el('a2p-toast').dataset.edge = 'top';   // the edge is the tool's choice, the bottom stays the default
+  function toastShow(box) { try { if (!box.matches(':popover-open')) box.showPopover(); } catch { /* no popover API: the live region still speaks */ } }
+  function toastGone(box) { try { box.hidePopover(); } catch { /* fine */ } }
+  function toastAt(box, host) {             // over an open dialog the toast lives inside it, else it is out of reach
+    toastHome = toastHome || box.parentElement;
+    const to = host && host.isConnected ? host : toastHome;
+    if (box.parentElement !== to) { toastGone(box); to.append(box); }
+  }
+  function toastPlain(box) { box.removeAttribute('data-held'); box.removeAttribute('aria-live'); box.setAttribute('aria-live', 'polite'); }
+  function drawHeld() {
+    const box = el('a2p-toast'), s = msgHeld;
+    toastAt(box, s.host);
+    box.dataset.kind = s.kind;
+    box.dataset.held = '';
+    box.setAttribute('aria-live', s.kind === 'error' ? 'assertive' : 'polite');
+    toastShow(box);
+    const kids = [];
+    if (s.icon) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      svg.setAttribute('class', 'a2p-toast-ic'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      path.setAttribute('d', s.icon); svg.append(path); kids.push(svg);
+    }
+    const msg = document.createElement('span');
+    msg.className = 'a2p-toast-text'; msg.textContent = s.text; kids.push(msg);
+    for (const [what, cls] of [[s.act, 'a2p-toast-act'], [s.close, 'a2p-toast-x']]) {
+      if (!what) continue;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = cls;
+      if (cls === 'a2p-toast-x') { b.textContent = '×'; b.setAttribute('aria-label', what.label); b.title = what.label; } else b.textContent = what.label;
+      b.addEventListener('click', what.run);
+      kids.push(b);
+    }
+    box.replaceChildren(...kids);
+  }
+  /** spec: { text, kind: 'error'|'warn'|'note', icon, act: {label, run}, close: {label, run}, host } or null. */
+  function hold(spec) {
+    msgHeld = spec || null;
+    if (msgHeld) { clearTimeout(toastTimer); passing = false; drawHeld(); return; }
+    const box = el('a2p-toast');
+    if (passing) { toastAt(box, null); toastShow(box); return; }
+    if (box.hasAttribute('data-held')) { toastGone(box); toastAt(box, null); toastPlain(box); }
+  }
+  function toastEnd() {
+    passing = false;
+    if (msgHeld) drawHeld(); else toastGone(el('a2p-toast'));
+  }
   function say(text, kind = 'ok', ms = 0) {
     const box = el('a2p-toast');
     clearTimeout(toastTimer);
+    passing = true;
+    toastAt(box, [...document.querySelectorAll('dialog:modal')].pop() || null);   // said over a dialog, heard in it
+    toastPlain(box);
     box.dataset.kind = kind;
-    try { if (!box.matches(':popover-open')) box.showPopover(); } catch { /* no popover API: the live region still speaks */ }
+    toastShow(box);
     box.textContent = text;
-    toastTimer = setTimeout(() => { try { box.hidePopover(); } catch { /* fine */ } }, ms || (kind === 'error' ? TOAST_ERR_MS : TOAST_MS));
+    toastTimer = setTimeout(toastEnd, ms || (kind === 'error' ? TOAST_ERR_MS : TOAST_MS));
   }
 
   /* ---------- outputs ---------- */
@@ -6375,7 +6551,10 @@ const A2P = (() => {
     let open = false;
     try { open = box.matches(':popover-open'); } catch { /* no popover API */ }
     if (open && tries < 10) { setTimeout(() => askToast(tries + 1), 800); return; }
+    if (msgHeld) return;                       // a message that still holds is not covered by a request for support
     clearTimeout(toastTimer);
+    passing = true;
+    toastPlain(box);
     box.dataset.kind = 'ask';
     const q = document.createElement('span');
     q.className = 'a2p-ask-q';
@@ -6388,7 +6567,7 @@ const A2P = (() => {
     a.addEventListener('click', () => { try { box.hidePopover(); } catch { /* fine */ } });
     box.replaceChildren(q, a);
     try { box.showPopover(); } catch { /* the live region still speaks */ }
-    toastTimer = setTimeout(() => { try { box.hidePopover(); } catch { /* fine */ } }, ASK_MS);
+    toastTimer = setTimeout(toastEnd, ASK_MS);
   }
   function done() {
     didExport = true;
@@ -6993,6 +7172,7 @@ const A2P = (() => {
     appVersion,
     onShare,
     say,
+    hold,
     save,
     forCopy,
     offline,
@@ -7004,7 +7184,7 @@ const A2P = (() => {
 <script>
 "use strict";
 /* ────────────────────────────────────────────────────────────────────────
-   hushlock MVP — Text-Krypto (AES-256-GCM + PBKDF2) + LSB-Stego-PNG.
+   hushlock — Text-Krypto (AES-256-GCM + PBKDF2) + LSB-Stego-PNG.
    Reines Vanilla-JS über die native Web Crypto API. Keine Abhängigkeiten.
 ──────────────────────────────────────────────────────────────────────── */
 
@@ -7165,13 +7345,28 @@ async function deriveKeyV1(secret, salt, iter){
     base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
 }
 async function encryptBytes(secret, bytes){
+  secret = secret.normalize("NFC");            // „ü“ als ein oder zwei Zeichen: auf jedem Gerät dasselbe
   const salt = crypto.getRandomValues(new Uint8Array(V2_SALT));
   const {key, iv} = await deriveKeyIv(secret, salt, PBKDF2_ITER);
   const ct = new Uint8Array(await crypto.subtle.encrypt(
     {name:"AES-GCM", iv, tagLength:V2_TAG_BITS}, key, bytes));
   return pack(salt, ct);
 }
+/* Normalisiert (NFC) zuerst. Passt das nicht, die Schreibweisen, die ältere Stände verschlüsselt haben
+   können: wie getippt, zerlegt (NFD) und auf 64 Zeichen gekappt. Nur ein Fehlschlag kostet Zeit, und
+   ein Passwort ohne Umlaut bis 64 Zeichen hat ohnehin nur eine Schreibweise. */
+function secretSpellings(secret){
+  const all = [secret.normalize("NFC"), secret, secret.normalize("NFD")];
+  return [...new Set([...all, ...all.map((x) => x.slice(0, 64))])];
+}
 async function decryptBytes(secret, packed){
+  let failed;
+  for(const s of secretSpellings(secret)){
+    try{ return await decryptWith(s, packed); }catch(e){ failed = e; }
+  }
+  throw failed;
+}
+async function decryptWith(secret, packed){
   const c = unpack(packed);
   let key, iv, tagLength;
   if(c.ver === 2){
@@ -7432,7 +7627,7 @@ function unframeAll(text){
 
 /* ── Träger-Register + automatische Erkennung ─────────────────────────── */
 const CARRIERS = ["b64","vs","emoji","zw","words"];
-/* Träger „Link & QR“ (Andreas, 13.12.): die Nachricht steht hinter dem # einer hushlock-Adresse (der Teil,
+/* Träger „Link & QR“: die Nachricht steht hinter dem # einer hushlock-Adresse (der Teil,
    der nie an einen Server geht); der Link öffnet Entschlüsseln mit ihr. Erkannt wird er überall im Text. */
 const HUSH_URL = "https://hushlock.aim-to-pace.ai/";
 const LINK_MAX = 4000;   // längere Links kürzen manche Messenger; dann lieber Textblock
@@ -7846,7 +8041,7 @@ function zipStore(name, data){
   const u32 = (v) => { dv.setUint32(p, v, true); p += 4; };
   // Lokaler Kopf
   u32(0x04034b50); u16(20); u16(0x0800); u16(0);      // 0x0800 = Name ist UTF-8
-  u16(0); u16(0x21);                                  // Zeit/Datum fest (1980-01-01)
+  u16(0); u16(0x21);                                  // Zeit/Datum fest
   u32(crc); u32(len); u32(len); u16(n); u16(0);
   out.set(nb, p); p += n;
   out.set(data, p); p += len;
@@ -8134,9 +8329,9 @@ const RICH_EN = {
   "content-tip": "<p><b>The secret message:</b> a text, a file or an audio message.</p><ul><li><b>Encrypted</b> with your password (step 2).</li><li><b>Hidden</b> in the carrier (step 3).</li><li><b>Readable</b> only with the password; everyone else sees only the carrier.</li></ul>",
   "enc-result-tip": "<p><b>This is what you send</b> to the recipient.</p><ul><li><b>Big button:</b> shares it, otherwise it copies or downloads. <b>▾</b> shows the other ways.</li><li><b>Picture, recording, file:</b> always attach as a document or ZIP, never as a photo or voice message. Otherwise the message is gone.</li><li><b>The password</b> goes another way.</li></ul><p><a href=\"#\" data-jump=\"about-send\">More on sending</a></p>",
   "link-lead": "<p><b>Explains the principle to the recipient:</b> where to find hushlock and how to decrypt. Sending it once beforehand is enough.</p><ul><li><b>The QR code</b> opens hushlock right at Decrypt.</li><li><b>The text</b> can be edited; once it is empty, <b>Standard text</b> brings the template back.</li><li><b>The message</b> comes from step 4 (easiest: <b>Link &amp; QR</b>), the password another way.</li></ul>",
-  "clean-lead": "<p><b>Clears this form:</b> message, password, files, recordings, results and the clipboard if hushlock last copied into it. Nothing was stored anyway.</p><p><b>What hushlock can’t reach:</b></p><ul><li>downloaded files (downloads folder)</li><li>the message in the chat (use “delete for everyone” there)</li><li>a password in your password manager</li></ul>",
+  "clean-lead": "<p><b>Clears this form:</b> message, password, files, recordings, results and the clipboard if hushlock last copied into it. hushlock itself had stored none of it.</p><p><b>What hushlock can’t reach:</b></p><ul><li>downloaded files (downloads folder)</li><li>the message in the chat (use “delete for everyone” there)</li><li>a password in your password manager</li></ul>",
   "dec-in-tip": "<p><b>Whatever the carrier:</b> paste it as it arrived.</p><ul><li><b>Text:</b> paste all of it; hushlock finds the message even in the middle of a long text.</li><li><b>File:</b> choose, drag in or paste it (picture, recording, file, QR code).</li><li><b>Android app:</b> share it in the messenger → hushlock, and Decrypt opens with it.</li></ul>",
-  "dec-pw-tip": "<p><b>The same password</b> as for encrypting. Nothing is stored.</p><p>A QR code or picture without a hushlock message needs none; then this step is greyed out.</p>",
+  "dec-pw-tip": "<p><b>The same password</b> as for encrypting. hushlock itself does not store it.</p><p>If your browser offers to save it, it may also lie in your Google, Apple or Mozilla account, depending on its settings. For the strictest cases: do not save it.</p><p>A QR code or picture without a hushlock message needs none; then this step is greyed out.</p>",
   "dec-result-tip": "<p><b>The message appears here in plain text.</b></p><ul><li><b>Text</b> to copy, <b>files</b> and <b>recordings</b> to download.</li><li><b>Several parts</b> in the text each stand on their own; one with another password does not affect the others.</li></ul>",
   "about-offline": "<b>An encrypted message is only as private as the place where it is encrypted.</b> An online service sees the plain text and the password before it protects anything. hushlock encrypts right in the browser, with AES-256-GCM via the Web Crypto interface; password, plain text and result never leave the device. After the first visit, hushlock also runs without any network, in the browser or as an installed app. How that works is under <a href=\"#\" data-jump=\"a2p-i-offline\">Use offline</a>.",
   "about-a1": "The key is derived from the password with PBKDF2; encryption is AES-256-GCM from the browser's Web Crypto interface. <b>hushlock has no independent security audit</b> and protects only as well as the password and the device. For data whose disclosure would cause serious harm, use audited software.",
@@ -8145,9 +8340,12 @@ const RICH_EN = {
   "about-a4": "Then the message is lost. There is no server, no account and no recovery.",
   "about-qr": "Yes, when decrypting: choose, drop or paste a picture with a QR code. hushlock shows the public content every scanner sees and reads the <b>hidden payload</b> that a QR generator can write into the code's free padding bytes. If it is a hushlock message, it is decrypted with the password. Otherwise it is shown as plain text: it is only hidden, not encrypted.",
   "about-a5": "Yes: this page or the hushlock app, plus the password. Different versions understand each other as a rule.",
-  "pw-tip": "<p><b>The recipient needs the same password</b> to decrypt. Nothing is stored.</p><ul><li><b>Length beats complexity:</b> a long, memorable sentence is stronger than a short password with special characters.</li><li><b>Time to crack:</b> how long 10,000 GPUs need to try them all; no help against guessed or leaked passwords.</li><li><b>Never pass it on</b> with the message.</li></ul><p><a href=\"#\" data-jump=\"about-pw\">How the time to crack is worked out</a></p>",
+  "pw-tip": "<p><b>The recipient needs the same password.</b> hushlock does not store it.</p><ul><li><b>A long sentence</b> beats special characters.</li><li><b>Time to crack:</b> 10,000 GPUs trying all; guesses don’t count.</li><li><b>Never</b> send it with the message.</li></ul><p>If your browser saves it, it may lie in your Google, Apple or Mozilla account. Sensitive: don’t save.</p><p><a href=\"#\" data-jump=\"about-pw\">How the time to crack is worked out</a></p>",
   "carrier-lead": "<p>The same message, disguised differently.</p><ul><li><b>Hidden</b> draws the least attention, <b>obvious</b> survives more channels.</li><li><b>The switches</b> filter the carriers, <b>All</b> shows every one.</li><li><b>The ?</b> on each carrier explains it.</li></ul><p>What your channel lets through is measured by the <a href=\"#\" data-goto-probe style=\"color:var(--accent);font-weight:700\">channel test</a>.</p>",
-  "help-intro": "<b>hushlock encrypts messages entirely on your device.</b> AES-256-GCM via the browser's Web Crypto interface; no server, no account, not a byte leaves the device. Forget the password → the message is gone for good.",
+  "intro-h": "Encrypt messages, only on your device.",
+  "intro-text": "Only someone who knows the password can read them. <a href=\"https://www.youtube.com/playlist?list=PLNr3P42bzxdw\" target=\"_blank\" rel=\"noopener noreferrer\">Videos “hushlock explained”<span class=\"a2p-out\" aria-hidden=\"true\">↗</span></a>",
+  "page-h1": "hushlock: encrypt and decrypt messages on your own device",
+  "help-intro": "<b>hushlock encrypts messages entirely on your device.</b> AES-256-GCM via the browser's Web Crypto interface; no server, no account. Messages, files and passwords never leave the device. Forget the password → the message is gone for good.",
   "help-safety": "<b>hushlock is a free tool without an independent security audit.</b> It protects only as well as the password and the device. For data whose disclosure would cause serious harm, use audited software.",
   "help-areas": "<b>Encrypt:</b> content (text, file or audio message) → password → choose a carrier → share, copy or download the result. <b>Decrypt:</b> paste the text or file you received + password — hushlock recognises the carrier by its content, even in the middle of long text and several times. <b>Channel test:</b> measures whether a service (WhatsApp &amp; co.) lets invisible characters through intact.",
   "help-uses": "<li><b>Passing on access codes:</b> the Wi-Fi password of the holiday flat or the code for the key safe, in the family chat without it sitting there in plain text.</li><li><b>Planning a surprise:</b> the gift idea in the shared chat, unreadable for the person whose birthday it is.</li><li><b>Attaching a file safely:</b> send a scan or a document encrypted as a ZIP; the password goes by phone call or text message.</li>",
@@ -8155,7 +8353,7 @@ const RICH_EN = {
   "help-crack": "<b>Time to crack:</b> estimated for an attacker with ~10,000 high-end GPUs (≈ 200 million guesses/s against the PBKDF2 hardening of 600,000 rounds), on average over half the keyspace. It applies to brute-force guessing, not to guessed or leaked passwords. <b>What 10,000 GPUs mean</b> (deliberately a lower bound): at least €15 million just for the cards; running them draws ~4.5 megawatts, the power demand of a small town, from ~€450 in electricity per hour at industrial rates (~10 ct/kWh). A 60-bit password (≈ 90 years of computing) costs over €300 million in electricity alone; servers, cooling and buildings come on top.",
   "help-send": "<b>Text as a file:</b> ▾ → <b>Share as a file</b> sends the text as a .txt attachment. That way invisible characters arrive even when a messenger strips them from the chat (the channel test measures this). <b>Picture and recording</b> are safest <b>as a ZIP</b> (▾) or downloaded and attached in the messenger as a document: sent as a photo or voice message, the messenger re-encodes them and the message is gone. Android does not share ZIP files, an iPhone does. <b>Try it yourself</b> opens Decrypt with your result and the password, the way the recipient sees it: they open hushlock, choose <b>Decrypt</b> and enter the same password.",
   "help-probe": "Whether a service keeps invisible characters, re-encodes pictures or converts recordings differs from service to service; the channel test measures it instead of guessing. The test files carry a small probe, as the carriers “Own audio” and “Own file” need. If the messenger re-encoded and renamed a test file, hushlock still recognises the test picture by its QR code and the test recording by its tone sequence. <b>Reading the result:</b> “arrives intact” means the carrier survives the route. “damaged by the channel” or “probe gone” means the route changes it; below it says what changed (for example JPEG instead of PNG, or smaller dimensions). The <b>Marker</b> row shows whether a message is also found in the middle of longer text.",
-  "help-pw": "1–64 characters (details under <a href=\"#\" data-jump=\"about-limits\">Limits</a>). <b>Length beats complexity:</b> a long, memorable sentence is stronger than a short password with special characters. The strength meter estimates real variety, not just length.",
+  "help-pw": "1–256 characters; accented letters count the same on every device (details under <a href=\"#\" data-jump=\"about-limits\">Limits</a>). <b>Length beats complexity:</b> a long, memorable sentence is stronger than a short password with special characters. The strength meter estimates real variety, not just length. hushlock itself does not store the password. If your browser offers to save it, it may also lie in your Google, Apple or Mozilla account, depending on its settings. For the strictest cases: do not save it.",
   "help-stand": "The app's version is shown under <a href=\"#\" data-jump=\"a2p-i-version\">Version</a> and as a suffix in generated file names (e.g. <b>Voice-1a2b3c4d.wav</b>). Different versions encrypt and decrypt each other's messages. Only a carrier that is new or has changed can be unreadable on an older version; then an update on the recipient's side helps.",
 };
 let LANG = A2P.lang;   // resolved by the tool frame (?lang= → a2p.lang → hushlock-lang → saved copy → browser → en)
@@ -8216,10 +8414,10 @@ function applyStatic(){
   // Tab-Titel mitziehen (der Walk deckt nur <body> ab).
   document.title = LANG === "en" ? "Encrypt messages securely — on your device, offline · hushlock" : "Nachrichten sicher verschlüsseln — auf dem Gerät, offline · hushlock";
 }
-/* Tarntext-Vorschläge (Review 13.12.): Stünde in jedem Tarntext derselbe Satz, verriete er hushlock — und damit den
+/* Tarntext-Vorschläge: Stünde in jedem Tarntext derselbe Satz, verriete er hushlock — und damit den
    versteckten Träger. Darum beginnt er bei jedem Öffnen mit einem von zehn Alltagssätzen, jeder ab 67 Zeichen.
    Das reicht nur für rund 45 Zeichen Nachricht (ein Zeichen Tarntext je Byte Nutzlast), der Träger wartete fast
-   immer auf Handarbeit. Darum wächst der Vorschlag mit (18.12.): so viele Sätze aus COVER_MORE, wie die Nachricht
+   immer auf Handarbeit. Darum wächst der Vorschlag mit: so viele Sätze aus COVER_MORE, wie die Nachricht
    braucht, in bei jedem Öffnen neu gemischter Reihenfolge. Sie passen hinter jeden Anfang und hintereinander.
    Wer selbst tippt, behält seinen Text. */
 var COVERS = [
@@ -8358,7 +8556,7 @@ for(const m of MODES) $("mode-"+m).onclick = () => setMode(m);
 // aufgebaut, ein direkt gebundener Handler ginge dabei verloren.
 document.addEventListener("click", (e) => {
   if(e.target.closest("[data-goto-probe]")){ e.preventDefault(); A2P.helpClose(); setMode("probe"); }
-  // Verweise in den Hilfetexten (Andreas, 13.12.): zum Kapitel springen bzw. die Funktion selbst auslösen.
+  // Verweise in den Hilfetexten: zum Kapitel springen bzw. die Funktion selbst auslösen.
   const j = e.target.closest("[data-jump]");
   if(j && $(j.dataset.jump)){
     e.preventDefault();
@@ -8407,7 +8605,7 @@ function eye(inputId, btnId){
 }
 eye("enc-secret","enc-eye"); eye("dec-secret","dec-eye");
 
-/* Aufnahme (Kit-Widget audio-rec, Andreas 13.12.): Aufnehmen · Stopp · Neu aufnehmen (überspielt),
+/* Aufnahme (Kit-Widget audio-rec): Aufnehmen · Stopp · Neu aufnehmen (überspielt),
    Abspielen, Zeit, Statuszeile, Balken — alles immer da, nichts hüpft. Oben rechts die Tonne, unten
    rechts die Nutzlast. Das Mikrofon wird nach jedem Stopp sofort wieder freigegeben. */
 const recLabels = () => ({
@@ -8442,7 +8640,7 @@ var voiceRec = A2P_AudioRec($("enc-rec"), { labels: recLabels(), tip: recTip,
   onDone: () => { updateSize(); scheduleEncrypt(); accTick(); },
   onClear: () => { updateSize(); scheduleEncrypt(); accTick(); } });
 
-/* Datei-Felder (Kit-Widget file-drop, Andreas 13.12.): wählen mit Hochlade-Symbol, ziehen, einfügen
+/* Datei-Felder (Kit-Widget file-drop): wählen mit Hochlade-Symbol, ziehen, einfügen
    (Symbol in der Ecke), am Handy Foto; Vorschau öffnet die Datei zur Kontrolle. Die IDs der Teile
    bleiben die alten (Tests, Hilfe). Strg+V verteilt weiter der Einfügen-Handler unten. */
 const fdLabels = () => ({
@@ -8454,7 +8652,7 @@ const fdLabels = () => ({
   clear: L("Datei entfernen", "Remove file"),
   noFile: L("Noch keine Datei", "No file yet"),
 });
-// Am Handy (Andreas, 13.12.): wählen, Foto, Video — drei gleiche Symbol-Knöpfe; die Zeile darunter sagt, was geht.
+// Am Handy: wählen, Foto, Video — drei gleiche Symbol-Knöpfe; die Zeile darunter sagt, was geht.
 const fdText = () => ({ label: L("Datei wählen…", "Choose file…"), changeLabel: L("Andere Datei…", "Change file…"), empty: L("oder ziehen oder einfügen", "or drop or paste it"),
   cameraLabel: L("Foto aufnehmen", "Take a photo"), videoLabel: L("Video aufnehmen", "Record a video"),
   emptyTouch: L("Datei, Foto oder Video", "File, photo or video"),
@@ -8512,7 +8710,7 @@ function fmtCrackTime(sec){
     }
   return L("länger als das Alter des Universums", "longer than the age of the universe");
 }
-/* Spaßpasswort (Andreas, 13.12.): unter 8 Zeichen oder sofort zu knacken → zum Ausprobieren, kein echtes
+/* Spaßpasswort: unter 8 Zeichen oder sofort zu knacken → zum Ausprobieren, kein echtes
    Passwort. Regenbogen und Clown, damit niemand es für Schutz hält. Leer stehen die Zeilen grau da. */
 const PW_FUN_LEN = 8;
 function updateStrength(){
@@ -8532,6 +8730,13 @@ function updateStrength(){
     const head = document.createElement("span"); head.className = "pw-head";
     head.textContent = L("Stärke des Passworts", "Password strength");
     const time = document.createElement("span"); time.textContent = L("Knackzeit: —", "Time to crack: —");
+    lab.append(head, time);
+  } else if(v.normalize("NFC").length > PW_MAX){
+    lab.dataset.level = 1;
+    const head = document.createElement("span"); head.className = "pw-head";
+    head.textContent = L("⚠ Passwort zu lang", "⚠ Password too long");
+    const time = document.createElement("span");
+    time.textContent = L(`${v.normalize("NFC").length} von höchstens ${PW_MAX} Zeichen`, `${v.normalize("NFC").length} of at most ${PW_MAX} characters`);
     lab.append(head, time);
   } else if(fun){
     const head = document.createElement("span"); head.className = "pw-head";
@@ -8567,10 +8772,10 @@ function updateStrength(){
 // ── Harte Grenzen (Single Source; dokumentiert in ⓘ → Grenzen) ────────────────
 // MSG_LIMIT = Zeichen je Ausgabe, orientiert an dem, was gängige Messenger je
 // Nachricht annehmen. Daraus leiten sich die Träger-Maxima ab — keine zweite
-// Zahlenquelle. Passwort 3–64 (maxlength hart im Markup, Untergrenze im Gate).
+// Zahlenquelle. Passwortgrenzen nur im Gate, nie als maxlength: das Feld würde still abschneiden.
 const MSG_LIMIT = 65536;
-const PW_MIN = 1, PW_MAX = 64;   // ab dem ersten Zeichen (Andreas, 13.12.): darunter steht der Clown
-// Zeile links = Label + Pille; pop = das „?“ der Karte (Andreas, 14.12.): Leitsatz, dann fest
+const PW_MIN = 1, PW_MAX = 256;   // ab dem ersten Zeichen: darunter steht der Clown
+// Zeile links = Label + Pille; pop = das „?“ der Karte: Leitsatz, dann fest
 // Sichtbar · Menge (live) · Übersteht, dann nur Vorteile/Nachteile, die den Träger abheben
 // (mindestens ein Vorteil). Je Feld [de, en].
 const CARRIER_META = [
@@ -8679,7 +8884,7 @@ function carrierMax(id){
   }
   return null;
 }
-// Faustregel „gut bis“ (Andreas, 14.12.): Text-Träger passen in 4.096 Zeichen — so viel nimmt
+// Faustregel „gut bis“: Text-Träger passen in 4.096 Zeichen — so viel nimmt
 // Telegram je Nachricht; Eigenes Audio in eine Aufnahme von 10 s (WAV rund 1 MB). Link & QR hat mit
 // LINK_MAX schon eine enge Grenze, Eigene Datei keine: dort kein „gut bis“.
 const GOOD_CHARS = 4096, GOOD_AUDIO_S = 10;
@@ -8694,7 +8899,7 @@ function carrierGood(id){
   }
   return null;
 }
-// Zeile „Menge“ im „?“ jeder Karte, live mit der eigenen Nachricht (Andreas, 14.12.).
+// Zeile „Menge“ im „?“ jeder Karte, live mit der eigenen Nachricht.
 function carrierAmount(id, bytes){
   const mine = bytes ? L(`deine Nachricht ${fmtB(bytes)}`, `your message ${fmtB(bytes)}`) : "";
   const max = carrierMax(id), good = carrierGood(id);
@@ -8787,7 +8992,7 @@ function updateSize(){
     .sort((a, b) => rank(a) - rank(b))
     .forEach(c => box.appendChild(c.parentElement));   // die ganze Karte (Knopf + „?“) wandert
 
-  // Nur die Zahl, unten rechts im Feld (Andreas, 13.12.); welche Träger passen, zeigen die Karten.
+  // Nur die Zahl, unten rechts im Feld; welche Träger passen, zeigen die Karten.
   const moeglich = !bytes || CARRIER_META.some(c => iss[c.id].kind !== "hard");
   const s = bytes ? fmtB(bytes) : "";
   const why = !bytes ? "" : moeglich ? L("Nutzlast: so viel steckt im Träger", "Payload: this much goes into the carrier")
@@ -8813,7 +9018,7 @@ function updateCoverBar(bytes){
 }
 
 /* ── Schritt 3: Träger ────────────────────────────────────────────────── */
-let outCarrier = "vs";   // Standard (Andreas, 13.12.): versteckt · Text · sofort fertig
+let outCarrier = "vs";   // Standard: versteckt · Text · sofort fertig
 let vsBase = VS_BASE;
 let carrierPcm = null;          // {samples, sampleRate} der Trägeraufnahme
 let carrierFile = null;         // {name, bytes} der Trägerdatei
@@ -8831,7 +9036,7 @@ const CARRIER_SEND = {
           "Send it as a file attachment. Most robust as a ZIP; the carrier file stays usable."],
 };
 
-/* Träger-Wahl (Andreas, 13.12.; seit dem Review am selben Tag Umschalter statt Menüs): drei Merkmale — wie es
+/* Träger-Wahl: drei Merkmale — wie es
    aussieht (versteckt/auffällig), was es ist (Text/Datei), was es braucht (sofort/eigenes Material).
    Die Pillen beschreiben immer den gewählten Träger; Standard versteckt · Text · sofort = 1 Emoji.
    Wer eine Pille umstellt, bekommt den ersten passenden Träger; gibt es keinen (auffällig + Datei),
@@ -8858,7 +9063,7 @@ const FACETS = [
 const CARRIER_BY_ID = Object.fromEntries(CARRIER_META.map((c) => [c.id, c]));
 const carrierFits = (c) => FACETS.every((f) => c[f.key] === CARRIER_BY_ID[outCarrier][f.key]);
 const chipEls = {};
-// „Alle“ (Andreas, 13.12.): zeigt jeden Träger; die Pillen tragen dann ihren Namen statt der Wahl.
+// „Alle“: zeigt jeden Träger; die Pillen tragen dann ihren Namen statt der Wahl.
 // Zwei Arten: "usable" nur, was für diese Nachricht geht; "all" auch die gesperrten (grau). false = Filter.
 var carrierAll = false;
 const ALL_OPTS = {
@@ -8898,7 +9103,7 @@ function drawChips(){
     s.textContent = L(r[0], r[1]);
   }
   // Das „?“ jeder Karte: was der Träger ist und was er übersteht.
-  // Oben rechts im „?“ als Pille: versteckt oder auffällig (Andreas, 13.12.; der Rest steht im Text).
+  // Oben rechts im „?“ als Pille: versteckt oder auffällig.
   for(const c of CARRIER_META){
     const h = $("carrier-help-" + c.id), look = FACETS[0].opts[c.look][0];
     h.querySelector(".pop-tag").textContent = L(look[0], look[1]);
@@ -9068,7 +9273,7 @@ function showCarrierDetail(){
   $("enc-send-now").textContent = send ? L(send[0], send[1]) : "";
 }
 
-// Sichtbares Emoji (Kit-Widget emoji-pick, Andreas 13.12.): 5 zur Wahl, alle weiteren hinter dem Knopf daneben.
+// Sichtbares Emoji (Kit-Widget emoji-pick): 5 zur Wahl, alle weiteren hinter dem Knopf daneben.
 const BASE_QUICK = ["🙂", "😂", "👍", "😊", "🙏"].filter((e) => TBL_BASE.includes(e));
 const basePick = A2P_EmojiPick($("enc-base-pick"), {
   all: TBL_BASE, quick: BASE_QUICK, value: vsBase,
@@ -9140,7 +9345,7 @@ document.addEventListener("click", async (e) => {
     A2P.say(t("Der Browser gibt die Zwischenablage nicht frei — ") + t("bitte mit Strg+V von Hand einfügen."));
   }
 });
-// Einfügen meldet sich immer (Andreas, 13.12.): „Eingefügt: …“ oder „Nichts zum Einfügen“.
+// Einfügen meldet sich immer: „Eingefügt: …“ oder „Nichts zum Einfügen“.
 function sayPasted(what){ A2P.say(L(`Eingefügt: ${what}`, `Pasted: ${what}`)); }
 // Erfolg/Fehler kurz überblenden, ohne das SVG-Icon im Knopf zu zerstören:
 // eine Klasse färbt das Icon transparent und legt ✓/✕ per ::after darüber.
@@ -9150,7 +9355,7 @@ function flashBtn(btn, ok){
   setTimeout(() => btn.classList.remove(cls), 1400);
 }
 
-// Muelltonnen sind immer da (Andreas, 13.12.), aber nur aktiv, wenn im Feld etwas steht. Capture-Phase statt Bubbling: die per
+// Muelltonnen sind immer da, aber nur aktiv, wenn im Feld etwas steht. Capture-Phase statt Bubbling: die per
 // dispatchEvent(new Event("input")) erzeugten Ereignisse (Einfuegen, Leeren)
 // bubbeln nicht, laufen aber durch die Capture-Kette bis zum Ziel.
 const syncClearBtns = () => {
@@ -9170,7 +9375,7 @@ const syncExample = () => {
 };
 document.addEventListener("input", syncExample, true);
 syncExample();
-/* Beispiel (Andreas, 13.12.): füllt sich sichtbar Schritt für Schritt — der Text tippt sich in gut einer
+/* Beispiel: füllt sich sichtbar Schritt für Schritt — der Text tippt sich in gut einer
    Sekunde ein, dann das Passwort, dann der Träger; zum Schluss klappen 1 und 2 zu und es geht zu Schritt 4.
    Kein Fokus in ein Feld: am Handy bliebe sonst die Tastatur offen und verdeckt genau das, was passiert.
    Eigenes Tippen oder ein Tipp in ein Feld bricht ab. Ohne Bewegung (reduced motion) steht alles sofort da. */
@@ -9523,7 +9728,7 @@ function renderFile(){
   capEl.className = "cap";
   capEl.textContent = `${carrierFile.name} + ${fmtB(lastPacked.length)}` + L(" Nutzlast → ", " payload → ") + `${fmtB(out.size)}`
     + L(". Die Datei lässt sich weiter öffnen wie zuvor.", ". The file still opens like before.")
-    // Bild, Ton, Video: als Foto/Sprachnachricht rechnet der Messenger neu, der Anhang fällt weg (seit 13.12. gehen Bilder hier durch).
+    // Bild, Ton, Video: als Foto/Sprachnachricht rechnet der Messenger neu, der Anhang fällt weg (Bilder gehen hier durch).
     + (/^(image|audio|video)\//.test(mime) ? L(" Als DATEI verschicken — als Foto oder Sprachnachricht verschickt rechnet der Messenger sie neu und die Nachricht ist weg.",
         " Send as a FILE — sent as a photo or voice message the messenger re-encodes it and the message is gone.") : "");
   carrierOk("file");
@@ -9595,13 +9800,16 @@ async function runEncrypt(){
   const msg = $("enc-msg");
   const secret = $("enc-secret").value;
   const pwKurz = secret.length > 0 && secret.length < PW_MIN;
-  if(!secret || pwKurz || !contentBytes()){
+  const pwLang = secret.normalize("NFC").length > PW_MAX;
+  if(!secret || pwKurz || pwLang || !contentBytes()){
     lastPacked = null;
     $("enc-result").classList.remove("show");
     setAction(false, outCarrier);
     clearMsg(msg);
     setEncPending(t("Damit es losgeht: ")
-      + (pwKurz ? L(`das geheime Passwort braucht mindestens ${PW_MIN} Zeichen.`,
+      + (pwLang ? L(`das geheime Passwort darf höchstens ${PW_MAX} Zeichen haben.`,
+                    `the secret password may have at most ${PW_MAX} characters.`)
+         : pwKurz ? L(`das geheime Passwort braucht mindestens ${PW_MIN} Zeichen.`,
                     `the secret password needs at least ${PW_MIN} characters.`)
          : !secret && !contentBytes() ? t("oben etwas zum Verschlüsseln wählen und das geheime Passwort eingeben.")
          : !secret ? t("oben noch das geheime Passwort eingeben.")
@@ -9651,14 +9859,14 @@ function offerSecretSave(){
     else $("enc-secret-form").requestSubmit();
   }catch(e){ /* Best-effort — ohne Manager passiert schlicht nichts */ }
 }
-/* Verschicken: EIN großer Knopf und ▾ mit den anderen Wegen (Andreas, 12.12. abends).
+/* Verschicken: EIN großer Knopf und ▾ mit den anderen Wegen.
    Vorrang: Teilen (wo das Gerät es kann) → Als Datei teilen → Kopieren → Herunterladen. Der erste
    Weg, der geht, ist der große Knopf; die übrigen, die gehen, stehen im Menü. Jeder Weg sagt in der
    zweiten Zeile, was er macht. Geteilt wird nur das Ergebnis, ohne Titel und Link (die Tarnung soll
    im Chat nicht auffallen). Bild und Aufnahme gehen als ZIP, wo erlaubt: an einen Messenger geteilt
    würden sie sonst als Foto/Sprachnachricht neu kodiert. Chrome teilt keine ZIP-Dateien; dann die
    Datei selbst, und die zweite Zeile sagt, wie man sie schickt. */
-/* Teilen von Dateien (Fehler am Handy, 13.12.): Chrome antwortet auf canShare bei JEDER Datei mit ja
+/* Teilen von Dateien: Chrome antwortet auf canShare bei JEDER Datei mit ja
    (sogar .exe) und lehnt ZIP und unbekannte Arten erst beim Teilen selbst ab — das war die Fehlermeldung.
    Deshalb: nur Dateiarten anbieten, die Chrome teilt (seine feste Liste, mit passender Art); ZIP nur
    auf Apple-Geräten, die jede Datei teilen. */
@@ -9706,7 +9914,7 @@ async function shareFileOrSave(f){
 const shareFailed = () => A2P.say(L("Teilen hat nicht geklappt — bitte über ▾ kopieren oder herunterladen.",
   "Sharing didn't work — please copy or download via ▾."), "error");
 
-/* Aufklapp-Menüs gehören zu ihrem Knopf (Andreas, 13.12.): unter ihm (oder darüber, wenn unten kein Platz
+/* Aufklapp-Menüs gehören zu ihrem Knopf: unter ihm (oder darüber, wenn unten kein Platz
    ist — einmal beim Öffnen gewählt), rechts- oder linksbündig, und beim Scrollen und bei neuer Fenstergröße
    laufen sie mit. Die Menüs liegen in der obersten Ebene (popover) und sind dort fest positioniert. */
 function anchorMenu(menu, btn, align){
@@ -9858,7 +10066,7 @@ encSend = makeSend("enc", [
     run: () => { const a = zipOut(); if(a){ a.click(); offerSecretSave(); A2P.done(); } } },
 ]);
 
-/* QR-Codes mit dem hushlock-Zeichen in der Mitte (Andreas, 19.12.): Fehlerkorrektur H (30 %), das Feld deckt
+/* QR-Codes mit dem hushlock-Zeichen in der Mitte: Fehlerkorrektur H (30 %), das Feld deckt
    rund 6 % der Fläche. Das Zeichen ist hushlock/icon.svg (scripts/hushlock-mark.mjs), nur mit Maßen, damit
    der Canvas es zeichnen kann; der Test hält beide gleich. Feste Farben: der Code ist in jedem Schema hell. */
 const QR_SIGN = "data:image/svg+xml," + encodeURIComponent('<svg width="88" height="100" xmlns="http://www.w3.org/2000/svg" viewBox="-44 -50 88 100" role="img" aria-label="hushlock"><path d="M0 -50L43.3 -25L43.3 25L0 50L-43.3 25L-43.3 -25Z" fill="#090a13"/><g transform="translate(0 0) scale(0.92)"><path d="M29.1 -33.2L43.3 -25L43.3 25L29.1 33.2L29.1 20.5L32.3 18.65L32.3 -18.65L29.1 -20.5ZM-29.1 -20.5L-32.3 -18.65L-32.3 18.65L-29.1 20.5L-29.1 33.2L-43.3 25L-43.3 -25L-29.1 -33.2ZM-5.9 -46.59L0 -50L5.9 -46.59L5.9 -33.89L0 -37.3L-5.9 -33.89ZM5.9 46.59L0 50L-5.9 46.59L-5.9 33.89L0 37.3L5.9 33.89Z" fill="#645fdf"/><path d="M10.5 -43.94L24.5 -35.85L24.5 35.85L10.5 43.94ZM-10.5 43.94L-24.5 35.85L-24.5 -35.85L-10.5 -43.94ZM-11.1 -20.73L0 -27.14L5.9 -23.73L5.9 -8.72L0 -12.12L-11.1 -5.72ZM11.1 20.73L0 27.14L-5.9 23.73L-5.9 8.72L0 12.12L11.1 5.72Z" fill="#f0f1f7"/></g></svg>');
@@ -9898,7 +10106,7 @@ function drawQr(box, text, label){
   box.setAttribute("role", "img"); box.setAttribute("aria-label", label);
   return (code.size - 17) / 4;
 }
-// QR-Code drucken (Andreas, 13.12.): ein eigenes Druckblatt mit dem Code und einer Zeile Text, sonst nichts.
+// QR-Code drucken: ein eigenes Druckblatt mit dem Code und einer Zeile Text, sonst nichts.
 async function printQr(text, base, caption){
   const f = await qrFile(text, base), img = $("print-img"), url = URL.createObjectURL(f);
   img.src = url;
@@ -9942,7 +10150,7 @@ Alles läuft nur in deinem Browser; nichts geht an einen Server.`,
 2. Paste the message (or choose the file) just as it arrived. If it comes as a link, a tap on it opens hushlock with it.
 3. Enter the password. You get it from me another way.
 Everything runs in your browser only; nothing goes to a server.`);
-// Der Text ist ein normales Feld (Andreas, 13.12.): vorausgefüllt, anpassbar, mit Einfügen und Tonne.
+// Der Text ist ein normales Feld: vorausgefüllt, anpassbar, mit Einfügen und Tonne.
 // Solange er unverändert ist, folgt er der Sprache; ein eigener Text bleibt stehen.
 let howOwn = false;
 function syncHow(){
@@ -9987,7 +10195,7 @@ $("how-text").addEventListener("input", () => { howOwn = $("how-text").value !==
 $("how-default").addEventListener("click", setHowDefault);
 updateHow();
 
-/* Selbst ausprobieren (Andreas, 12.12.): die Selbstprüfung oben läuft automatisch; hier sieht man
+/* Selbst ausprobieren: die Selbstprüfung oben läuft automatisch; hier sieht man
    es mit eigenen Augen. Entschlüsseln öffnet mit dem Ergebnis, das Passwort ist eingetragen. */
 let decNoteKind = "";
 function showDecNote(kind){
@@ -10023,7 +10231,7 @@ $("enc-try").onclick = async () => {
   $("dec-secret").value = pw; $("dec-secret").dispatchEvent(new Event("input"));
   showPw("dec-secret", "dec-eye");           // die eigene Probe: das Passwort ist zum Ansehen offen
   showDecNote("try");
-  // Die eigene Probe (Andreas, 13.12.): Nachricht und Passwort stehen schon da — nur das Ergebnis ist offen.
+  // Die eigene Probe: Nachricht und Passwort stehen schon da — nur das Ergebnis ist offen.
   decAccAuto.add(2); decAccAuto.add(3);
   decAccSet(1, false); decAccSet(2, false); decAccSet(3, true);
   $("panel-dec").scrollIntoView({ block: "start" });
@@ -10032,7 +10240,7 @@ $("enc-try").onclick = async () => {
 /* Aufräumen (optional, zugeklappt): alle Felder leer, die Zwischenablage leer, wenn hushlock sie
    zuletzt befüllt hat, dann neu laden — so sind auch Dateien und Aufnahmen aus dem Speicher weg.
    Zweimal klicken, weil es nicht rückgängig zu machen ist. */
-/* Passwort kopieren (Andreas, 13.12.): Eine Webseite kann die Zwischenablage nicht schützen — Tastatur-
+/* Passwort kopieren: Eine Webseite kann die Zwischenablage nicht schützen — Tastatur-
    (Gboard) und Windows-Verlauf (Win+V) speichern mit, nur Apps können das abschalten. Deshalb zweimal:
    der erste Klick schaltet scharf und sagt das per Toast, der zweite kopiert. Nach 30 s leert hushlock die
    Zwischenablage wieder — sofern hushlock seitdem nichts anderes kopiert hat. Ist hushlock dann nicht im
@@ -10108,7 +10316,7 @@ async function clearDec(){
   await setDecFile(null);
   decAccReset();
 }
-/* Leeren (Andreas, 13.12.): wie Zurücksetzen in den Einstellungen — der erste Klick schaltet den
+/* Leeren: wie Zurücksetzen in den Einstellungen — der erste Klick schaltet den
    Knopf um, der Toast sagt, was weg ist; der zweite leert NUR dieses Formular, ohne Neuladen. */
 for(const b of document.querySelectorAll("[data-wipe]")){
   const [idle, sure] = b.querySelectorAll(".a2p-swap > span");
@@ -10134,6 +10342,8 @@ $("a2p-wipe").addEventListener("click", () => {
     "One more click resets hushlock to factory settings — fields, files and password are gone and cannot be restored."));
 });
 updateStrength(); updateSize(); setAction(false, outCarrier); runEncrypt();
+// Die Seitenüberschrift steht in <main>; der Name in der Leiste ist für Screenreader keine zweite.
+$("a2p-name").setAttribute("role", "none");
 
 /* ── Entschlüsseln ────────────────────────────────────────────────────── */
 const AUDIO_EXT = /\.(webm|ogg|oga|m4a|mp3|wav)$/i;
@@ -10143,7 +10353,7 @@ let decFile = null;
    { qr, inner } ein QR-Code; inner = die hushlock-Funde in seiner versteckten Nutzlast oder null
    { err }       weder noch — der Fehler von payloadFromFile, er erscheint mit dem Passwort wie bisher
    Ein QR-Code mit Klartext braucht kein Passwort: der Text steht gleich im Kasten unter dem Feld. */
-let decSrc = null, decSrcRun = 0;
+let decSrc = null, decSrcRun = 0, decAbort = null;
 async function setDecFile(file){
   // Eine .txt-Datei (z. B. „Als Datei“ verschickt) ist einfach Text: in das Textfeld damit.
   // Ausnahme: eine Textdatei als Träger („Eigene Datei“) mit angehängter Nutzlast.
@@ -10158,6 +10368,8 @@ async function setDecFile(file){
     }
   }
   const run = ++decSrcRun;
+  if(decAbort) decAbort.abort();               // die QR-Suche zur vorigen Datei endet sofort
+  const abort = decAbort = new AbortController();
   decFile = file || null; decSrc = null;
   if(DACC) decAccTick();
   fdDec.set(decFile);
@@ -10165,11 +10377,22 @@ async function setDecFile(file){
   renderDecQr(null);
   runDecrypt();                                // gleich zeigen, dass gerechnet wird (alte Ergebnisse weg)
   if(decFile){
-    // Beides prüfen: ein Bild kann eine hushlock-Nachricht in den Pixeln tragen UND ein QR-Code
-    // mit eigener versteckter Nutzlast sein.
+    // QR-Codes nur in Bildern suchen. Die Suche läuft neben der Seite (Worker) und bricht bei einer
+    // neuen Datei ab. Dauert sie, geht eine schon gefundene Nachricht vorweg.
     let hush = null, err = null, qr = null;
     try{ hush = await payloadFromFile(decFile); }catch(e){ err = e; }
-    try{ qr = await A2P_QR.read(decFile); }catch(e){ qr = null; }   // kein Bild → kein QR
+    if(run !== decSrcRun) return;
+    if(await isPicture(decFile)){
+      const search = A2P_QR.read(decFile, { signal: abort.signal }).catch(() => null);
+      if(hush){
+        const late = {};
+        if(await Promise.race([search, new Promise((ok) => setTimeout(ok, 700, late))]) === late && run === decSrcRun){
+          decSrc = { hush, qr: null, inner: null };
+          scheduleDecrypt();
+        }
+      }
+      qr = await search;
+    }
     const src = (hush || qr) ? { hush, qr, inner: qr ? hushInQr(qr) : null } : { err };
     if(run !== decSrcRun) return;              // inzwischen eine andere Datei gewählt
     decSrc = src;
@@ -10244,6 +10467,9 @@ function sniffKind(b, type){
   if(/^image\//.test(type || "")) return "image";
   return "other";
 }
+async function isPicture(file){
+  return sniffKind(new Uint8Array(await file.slice(0, 16).arrayBuffer()), file.type) === "image";
+}
 async function payloadFromFile(file){
   let bytes = new Uint8Array(await file.arrayBuffer());
   let via = "";
@@ -10264,12 +10490,32 @@ async function payloadFromFile(file){
   if(kind === "audio") throw new Error("Diese Aufnahme wurde unterwegs umgewandelt (etwa von WhatsApp) — die Nachricht ist dabei verloren gegangen. Aufnahmen als Dokument schicken, nicht als Audio.");
   if(kind === "video") throw new Error("In diesem Video steckt keine hushlock-Nachricht.");
   if(kind !== "image") throw new Error("In dieser Datei steckt keine hushlock-Nachricht.");
-  const img = await fileToImage(new Blob([bytes]));
-  const w = img.naturalWidth, h = img.naturalHeight;
-  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-  const ctx = cv.getContext("2d", {willReadFrequently:true});
-  ctx.drawImage(img, 0, 0);
-  return { payload: extract(ctx.getImageData(0, 0, w, h)), found: via + "Eigenes Bild" };
+  const blob = new Blob([bytes]);
+  const pixels = (src, w, rows) => {
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = rows;
+    const ctx = cv.getContext("2d", {willReadFrequently:true});
+    ctx.drawImage(src, 0, 0);
+    return ctx.getImageData(0, 0, w, rows);
+  };
+  // Zuerst nur die Zeilen mit der Kennung, aus einem neben der Seite dekodierten Bild: ein großes Foto
+  // ohne Nachricht hält die Seite so nicht an.
+  let bmp = null;
+  try{ bmp = await createImageBitmap(blob); }catch(e){ /* dann entscheidet der Weg über <img> */ }
+  if(bmp){
+    const marked = hasPixelMark(pixels(bmp, bmp.width, Math.min(bmp.height, Math.ceil(32 / bmp.width))).data);
+    bmp.close();
+    if(!marked) throw new Error("In diesem Bild steckt keine hushlock-Nachricht.");
+  }
+  const img = await fileToImage(blob);
+  return { payload: extract(pixels(img, img.naturalWidth, img.naturalHeight)), found: via + "Eigenes Bild" };
+}
+// Die ersten vier Byte der Pixel-Nutzlast (ein Bit je Farbkanal), wie extract() sie liest.
+function hasPixelMark(d){
+  return [0, 1, 2, 3].every((i) => {
+    let v = 0;
+    for(let k = 0; k < 8; k++){ const bit = i * 8 + k; v = (v << 1) | (d[((bit / 3) | 0) * 4 + bit % 3] & 1); }
+    return v === S_MAGIC[i];
+  });
 }
 
 /* Kein Entschluesseln-Knopf: sobald Secret und Inhalt da sind, wird gerechnet.
@@ -10318,7 +10564,7 @@ async function runDecrypt(){
       "Nothing to decrypt: the QR code carries no hushlock message. What it carries is shown above."));
     return;
   }
-  // Eine Datei ohne hushlock-Nachricht (Rückfall, Andreas 13.12.): gleich sagen, kein Passwort nötig — und
+  // Eine Datei ohne hushlock-Nachricht: gleich sagen, kein Passwort nötig — und
   // falls es eine umgewandelte Testdatei des Kanal-Tests ist, sie dort auswerten.
   if(decSrc && decSrc.err && !decSrc.qr){
     ++decRun;
@@ -10493,7 +10739,7 @@ function pruefeProbe(){
     beschaedigt: [L("vom Kanal beschädigt","damaged by the channel"), "v-bad"],
     fehlt:       [L("Zeile fehlt","line missing"),          "v-miss"],
   };
-  // Auto-Erkennung zuerst (Andreas, 13.12.): sie entscheidet, ob eine Nachricht im Fließtext überhaupt gefunden wird.
+  // Auto-Erkennung zuerst: sie entscheidet, ob eine Nachricht im Fließtext überhaupt gefunden wird.
   const rows = checkProbe($("probe-in").value);
   rows.sort((a, b) => (b.carrier === "marker") - (a.carrier === "marker"));
   for(const r of rows){
@@ -10509,7 +10755,7 @@ function pruefeProbe(){
   probeAccTick();
 };
 
-/* ── Kanal-Test für Dateien (Andreas, 13.12.) ──────────────────────────────
+/* ── Kanal-Test für Dateien ──────────────────────────────
    Drei Testdateien tragen die Probe ohne Verschlüsselung, so wie die Träger
    „Eigenes Audio“ und „Eigene Datei“ eine Nachricht tragen (das Testbild prüft, ob ein Bild als Datei heil bleibt). Zurück kommt, was der Dienst daraus
    gemacht hat: Ist die Probe noch drin, kommt die Art heil an; sonst sagt die Auswertung, was sich
@@ -10521,7 +10767,7 @@ const PROBE_IMG = { w: 1024, h: 512, from: "#1f2937", to: "#4338ca", title: "rgb
 const PROBE_RATE = 48000;
 const PROBE_NAMES = { stego: "hushlock-test-bild.png", audio: "hushlock-test-aufnahme.wav", file: "hushlock-test-datei.pdf" };
 const probeEq = (p) => p.length === PROBE.length && p.every((v, i) => v === PROBE[i]);
-/* Wiedererkennen nach dem Umwandeln (Andreas, 13.12.): WhatsApp rechnet ein Foto neu und benennt es um,
+/* Wiedererkennen nach dem Umwandeln: WhatsApp rechnet ein Foto neu und benennt es um,
    aus dem WAV wird Opus — Probe und Name sind dann weg. Damit hushlock die Testdatei trotzdem erkennt
    (und sie über das Teilen-Menü im Kanal-Test landet), trägt das Testbild einen sichtbaren QR-Code und
    die Testaufnahme eine Tonfolge. Beides übersteht das Umrechnen. */
@@ -10529,7 +10775,7 @@ const PROBE_QR = "hushlock:test-picture:1";
 const PROBE_TONES = [600, 1000, 1400, 1800];      // Hz
 const PROBE_TUNE = [0, 2, 1, 3, 2];               // je 0,3 s: die Erkennungsmelodie
 // Steckt die Tonfolge im Klang? Für jedes Stück (~43 ms) der stärkste der vier Töne (Goertzel), dann die Folge
-// ohne Wiederholungen — darin müssen drei Töne der Melodie am Stück vorkommen (WhatsApp kam am 13.12. damit noch
+// ohne Wiederholungen — darin müssen drei Töne der Melodie am Stück vorkommen (WhatsApp kam damit noch
 // nicht durch, vier waren zu streng). Lautstärke und Abtastrate egal.
 function probeTuneSeq(ch, rate){
   const n = Math.round(rate * 0.043), hop = n >> 1, seq = [];
@@ -10550,8 +10796,7 @@ function probeTuneHit(got){
   return false;
 }
 function probeTuneIn(ch, rate){ return probeTuneHit(probeTuneSeq(ch, rate)); }
-/* WhatsApp (Android) macht aus einer Audiodatei xHE-AAC (USAC) im MP4-Behälter, benannt .aac (Andreas, 13.12.,
-   AUD-…-WA0032.aac). decodeAudioData und WebCodecs scheitern daran, der Medien-Player des Browsers spielt es. Also spielt
+/* WhatsApp (Android) macht aus einer Audiodatei xHE-AAC (USAC) im MP4-Behälter, benannt .aac. decodeAudioData und WebCodecs scheitern daran, der Medien-Player des Browsers spielt es. Also spielt
    hushlock es stumm ab und hört mit. Das braucht laufendes Audio (installierte App, sonst nach einem Tipp) und dauert so
    lange wie die Aufnahme, höchstens 8 s. */
 async function playedPcm(b, type){
@@ -10723,7 +10968,7 @@ function clearProbeFiles(){ probeFileRows.length = 0; fdProbe.set(null); drawPro
 var fdProbe = A2P_FileDrop($("probe-drop"), fdOpts({
   ids: { thumb: "probe-file-thumb", pick: "probe-file-btn", name: "probe-file-name", clear: "probe-file-clear", input: "probe-file-input", paste: "probe-file-paste" },
   take: (f) => addProbeFile(f), clear: () => clearProbeFiles() }));
-/* Ein Ablauf für alles (Andreas, 13.12.): oben wählen, was getestet wird; der große Knopf verschickt es
+/* Ein Ablauf für alles: oben wählen, was getestet wird; der große Knopf verschickt es
    (Text teilen/kopieren, Testdatei teilen/herunterladen); unten kommt zurück, was angekommen ist. */
 let probeKind = "text";
 const PROBE_WHAT = {
@@ -10792,7 +11037,7 @@ async function drawProbePrev(){
   $("probe-prev-name").textContent = f.name;
   $("probe-prev-info").textContent = (k === "stego" ? "PNG · 1024 × 512" : k === "audio" ? L("WAV · 1,5 s", "WAV · 1.5 s") : "PDF") + " · " + fmtB(f.size);
 }
-/* Dieselbe Ziehharmonika wie beim Ver- und Entschlüsseln (Andreas, 13.12.): am Anfang sind Auswahl und
+/* Dieselbe Ziehharmonika wie beim Ver- und Entschlüsseln: am Anfang sind Auswahl und
    Verschicken offen, das Zurückgekommene erst nach dem Verschicken oder auf Klick. Alles klappt zu. */
 let probeSent = false;
 const PACC = ["probe-step1", "probe-step2", "probe-step3"].map((id, i) => ({ n: i + 1, card: $(id), btn: $(id).querySelector(".acc-btn"), sum: $("probe-sum" + (i + 1)) }));
@@ -10875,7 +11120,7 @@ function refreshDynamic(){
   try{ fillLimits(); }catch(e){}
   setBuildStamp();
 }
-/* ── Ziehharmonika der vier Schritte (Andreas, 13.12.) ─────────────────────
+/* ── Ziehharmonika der vier Schritte ─────────────────────
    Am Anfang ist nur Schritt 1 offen (der Cursor steht im Textfeld). Mit der ersten Eingabe klappt
    das Passwort auf, sobald Inhalt und Passwort reichen, Träger und Ergebnis — jeweils einmal, danach
    entscheidet, wer klickt. Wechselt der Fokus in einen späteren Schritt, klappen die fertigen
@@ -10893,7 +11138,7 @@ function accSet(n, open){
 }
 function accDone(n){
   if(n === 1) return contentBytes() > 0;
-  if(n === 2) return $("enc-secret").value.length >= PW_MIN;
+  if(n === 2){ const len = $("enc-secret").value.normalize("NFC").length; return len >= PW_MIN && len <= PW_MAX; }
   return false;
 }
 function accSummary(){
@@ -10907,6 +11152,7 @@ function accSummary(){
   ACC[0].sum.textContent = s1;
   const pw = $("enc-secret").value, head = $("enc-strength-label").querySelector(".pw-head");
   ACC[1].sum.textContent = !pw ? L("noch leer", "empty")
+    : pw.normalize("NFC").length > PW_MAX ? L(`zu lang, höchstens ${PW_MAX} Zeichen`, `too long, at most ${PW_MAX} characters`)
     : pw.length < PW_MIN ? L(`zu kurz, mindestens ${PW_MIN} Zeichen`, `too short, at least ${PW_MIN} characters`)
     : head ? head.textContent : "••••••";
   const meta = CARRIER_BY_ID[outCarrier];
@@ -10926,7 +11172,7 @@ function accFlush(){
   for(const j of [1, 2])
     if(j < k && accDone(j) && !ACC[j - 1].card.classList.contains("closed")) accSet(j, false);
 }
-/* Aufklappen per Tipp (Andreas, 13.12.): das Eingabefeld des Schritts bekommt gleich den Fokus, noch in der
+/* Aufklappen per Tipp: das Eingabefeld des Schritts bekommt gleich den Fokus, noch in der
    Geste, damit am Handy die Tastatur mit aufgeht. Schritte ohne Textfeld (Datei, Aufnahme, Ergebnis) lassen ihn am Knopf. */
 function accFocusField(card){
   if(card.classList.contains("is-off")) return;
@@ -10952,7 +11198,7 @@ $("panel-enc").addEventListener("focusin", (e) => {
 document.addEventListener("input", accTick, true);
 accTick();
 
-/* Dieselbe Ziehharmonika beim Entschlüsseln (Andreas, 13.12.): am Anfang ist nur Schritt 1 offen.
+/* Dieselbe Ziehharmonika beim Entschlüsseln: am Anfang ist nur Schritt 1 offen.
    Kommt eine Nachricht an, klappt das Passwort auf; sind beide da, das Ergebnis — jeweils einmal.
    Wechselt der Fokus in einen späteren Schritt, klappen die fertigen davor zu einer Zeile zusammen. */
 DACC = ["dec-step1", "dec-secret-card", "dec-step3"].map((id, i) => ({ n: i + 1, card: $(id), btn: $(id).querySelector(".acc-btn"), sum: $("dec-sum" + (i + 1)) }));
@@ -11067,7 +11313,7 @@ function fromLink(){
   decFocus("dec-secret");
 }
 fromLink();
-// Beim Laden steht der Cursor im ersten freien Feld (Andreas, 13.12.): beim Verschlüsseln im Text.
+// Beim Laden steht der Cursor im ersten freien Feld: beim Verschlüsseln im Text.
 if(!$("panel-enc").hidden && !$("enc-text").value) $("enc-text").focus({ preventScroll: true });
 addEventListener("hashchange", fromLink);
 A2P.onLang((l) => {

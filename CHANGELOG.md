@@ -3,6 +3,24 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.20 · no freeze on large photos, safer passwords and previews, a short introduction
+
+The message format is unchanged: everything written with an earlier version still opens.
+
+- Looking for a QR code in a picture no longer freezes the page. It runs beside it, stops when you
+  choose another file, and is skipped where it cannot help.
+- Passwords are no longer cut silently. Decrypting has no length limit; encrypting takes up to 256
+  characters and says so. Passwords are normalised (NFC), so accented letters work between devices.
+- The password help says that your browser may save the password in your account; hushlock itself
+  stores nothing.
+- A file preview opens only plain text, common images, PDF, audio and video, never HTML, XML or SVG.
+- The web version can no longer be embedded in another page and sends stricter response headers.
+- One line above the tabs says what hushlock does; unfolded it adds a sentence and a link to the video
+  series. It is folded on every visit.
+- Errors in the dark theme are easier to read; page landmarks and heading for screen readers; room for
+  notches and the home bar; the help buttons stay inside their cards on narrow phones.
+- The liability wording is now part of the additional terms.
+
 ## 2026.12.19.4 · source code link, a readable page without JavaScript
 
 No change to the cryptography, the message format or stored data.

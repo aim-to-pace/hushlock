@@ -1,6 +1,13 @@
-# Response headers of https://hushlock.aim-to-pace.ai (the same ones aim-to-pace.ai sends).
-# The Content-Security-Policy is inside the HTML file itself, so it also holds for a saved file.
+# Response headers of https://hushlock.aim-to-pace.ai.
+# The Content-Security-Policy that keeps the page offline is inside the HTML file itself, so it also holds
+# for a saved file. Only what a <meta> cannot say stands here: nobody may put the tool into a frame.
+# Permissions-Policy: microphone (audio messages) and clipboard (paste, copy) are all it asks for; the
+# camera button of a file field opens the device's own camera and needs no permission.
 /*
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
+  Referrer-Policy: no-referrer
   Access-Control-Allow-Origin: *
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: microphone=(self), clipboard-read=(self), clipboard-write=(self), camera=(), geolocation=(), display-capture=(), payment=(), usb=(), serial=(), bluetooth=(), hid=()
