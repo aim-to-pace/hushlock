@@ -3,6 +3,28 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.25.2 · the public example password no longer protects your own message
+
+After "Try …", the example password stayed in the password field. Whoever then emptied or changed the
+message and wrote their own sent it under that password, which is the same for everybody and stands in
+the public source. **If you sent a message that way, send it again with a password of your own** and
+treat the old one as readable by anyone who has it.
+
+The message format is unchanged: everything written with an earlier version still opens.
+
+- As soon as the content is no longer the untouched example (text edited or emptied, or a file
+  chosen instead), the example password is removed and step 2 asks for your own.
+- The two example passwords are not accepted for encrypting anything but their own example text. Messages
+  already written with them still decrypt.
+- The example password is no longer offered to your browser for saving. If your password manager kept it
+  for hushlock, delete that entry.
+- The path of a chosen file is no longer kept in the browser's session files.
+- The update does not remove what earlier versions left in the browser's files (text, passwords shown in
+  plain, file paths). **To remove it, clear the browsing history for all time and restart the browser.**
+  Checked in Chromium on Windows; phones, Firefox and Safari were not checked.
+- A message in the old format that asks for more than 10,000,000 key derivation rounds is refused as
+  damaged, before any calculation. hushlock itself always wrote 600,000.
+
 ## 2026.12.25 · typed and decrypted text no longer reaches the browser's session files
 
 Browsers could keep text from the page in their session files on the device: what you typed, what was

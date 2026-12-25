@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-1FFM8eJJrDRICt94nfIxtpyhcyCHraM1/zxzYz+FWk4=' 'sha256-QFFgL5NH5s3uZCxHgUBNLd1YLSX79QnqT4jUMU62LwA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-D8yxv1kbtLxAQPIT77uluQBybrM39KqozTAZ+rw448s=' 'sha256-LldpTTQ+lQzKsyuf+dCKHP7/GxO+GXZ06e+ir6ZQTOE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -5938,7 +5938,7 @@ const A2P_TOOL = {
   // The release this file is. "Check version" (menu and ⓘ → Version) checks the stored copy against it in a
   // dialog; this page itself makes no request. Change release and built with every release, then
   // npm run hushlock:stamp (it writes release and SHA-256 into sw.js); scripts/hushlock-release.mjs checks them.
-  release: '2026.12.25', built: '2026-12-25',
+  release: '2026.12.25.2', built: '2026-12-25',
   repo: 'aim-to-pace/hushlock',   // the public releases: where "Check version" sends for the second opinion
   home: 'https://hushlock.aim-to-pace.ai/',   // its own address: links of this file that mean "the tool"
   offlineTry: { en: 'Encrypt something.', de: 'Etwas verschlüsseln.' },   // step 3 of the offline check
@@ -7252,6 +7252,7 @@ function setIcon(el, name){ el.replaceChildren(svgIcon(name)); }
 
 //#core-start  — reiner, DOM-freier Kern; headless getestet von test/roundtrip.mjs
 const PBKDF2_ITER = 600000;               // OWASP-nah für PBKDF2-HMAC-SHA256
+const V1_MAX_ITER = 10000000;             // highest round count accepted from a v1 header
 const MAGIC = [0x48, 0x4C];               // "HL"  — v1-Container (nur noch lesend)
 const VERSION = 1;
 const HEADER_LEN = 2 + 1 + 4 + 16 + 12;   // v1: magic+ver+iter+salt+iv = 35
@@ -7317,9 +7318,13 @@ function unpack(bytes){
     throw new Error("Das ist kein hushlock-Textblock.");
   if(bytes[2] !== VERSION) throw new Error("Unbekannte hushlock-Version.");
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  // A v1 message names its own PBKDF2 rounds (up to 4 billion). hushlock only ever wrote 600,000;
+  // a higher count than this is a damaged or hostile message and is refused before any work.
+  const iter = dv.getUint32(3, false);
+  if(iter > V1_MAX_ITER) throw new Error("Das ist kein hushlock-Textblock.");
   return {
     ver:  1,
-    iter: dv.getUint32(3, false),
+    iter,
     salt: bytes.subarray(7, 23),
     iv:   bytes.subarray(23, 35),
     ct:   bytes.subarray(35),
@@ -8622,6 +8627,33 @@ const recTip = (el, txt) => A2P.tip(el, txt);
 
 /* ── Schritt 2: Art des Inhalts ───────────────────────────────────────── */
 let contentType = "text";
+
+/* The two public examples, text and password, in this one place. A password that stands in the public
+   source protects its own example text and nothing else: as soon as the content is another one, what
+   the example wrote into the password field is taken out, and the phrase typed by hand is not accepted
+   for encrypting. Decrypting takes it as before (old messages). */
+const EXAMPLES = {
+  de: { text: "Treffpunkt morgen 19 Uhr am alten Brunnen. Bring den Ersatzschlüssel mit.", pw: "Kaffee schmeckt um Mitternacht nach Abenteuer" },
+  en: { text: "Meet tomorrow at 7 pm by the old fountain. Bring the spare key.", pw: "coffee tastes like adventure at midnight" },
+};
+const pwKey = (s) => s.trim().normalize("NFC").toLowerCase();
+const exampleOf = (pw) => Object.values(EXAMPLES).find((x) => pwKey(x.pw) === pwKey(pw)) || null;
+const contentIs = (x) => contentType === "text" && $("enc-text").value === x.text;
+function pwIsPublic(){ const x = exampleOf($("enc-secret").value); return !!x && !contentIs(x); }
+let exUsed = null, exWrote = "";   // the example last started, and what it put into the password field
+function dropExamplePw(){
+  exWrote = "";
+  if(exRun % 2) exRun++;                        // a running example stops here
+  hidePw("enc-secret", "enc-eye");
+  setVal("enc-secret", "");
+  accAuto.add(2); accSet(2, true);
+}
+/* After every change of the content or the password field. */
+function syncExamplePw(){
+  const pw = $("enc-secret").value;
+  if(exWrote && pw === exWrote && !contentIs(exUsed)) dropExamplePw();
+  else if(exampleOf(pw)) updateStrength();      // the same phrase: accepted or not depends on the content
+}
 const CONTENT_TABS  = {text:"ct-text", file:"ct-file", voice:"ct-voice"};
 const CONTENT_PANES = {text:"cp-text", file:"cp-file", voice:"cp-voice"};
 function setContentType(t){
@@ -8631,6 +8663,7 @@ function setContentType(t){
     $(CONTENT_TABS[k]).setAttribute("aria-selected", String(k === t));
     $(CONTENT_PANES[k]).hidden = k !== t;
   }
+  syncExamplePw();
   updateSize(); scheduleEncrypt();
 }
 for(const k of Object.keys(CONTENT_TABS)) $(CONTENT_TABS[k]).onclick = () => setContentType(k);
@@ -8738,6 +8771,13 @@ function updateStrength(){
     const time = document.createElement("span");
     time.textContent = L(`${v.normalize("NFC").length} von höchstens ${PW_MAX} Zeichen`, `${v.normalize("NFC").length} of at most ${PW_MAX} characters`);
     lab.append(head, time);
+  } else if(pwIsPublic()){
+    lab.dataset.level = 1;
+    bar.style.width = "8%"; bar.className = "";
+    const head = document.createElement("span"); head.className = "pw-head";
+    head.textContent = L("⚠ Das ist das öffentliche Beispiel-Passwort.", "⚠ This is the public example password.");
+    const time = document.createElement("span"); time.textContent = L("Nimm ein eigenes.", "Choose your own.");
+    lab.append(head, time);
   } else if(fun){
     const head = document.createElement("span"); head.className = "pw-head";
     const clown = document.createElement("span"); clown.textContent = "🤡 "; clown.setAttribute("aria-hidden", "true");
@@ -8760,7 +8800,8 @@ function updateStrength(){
     time.textContent = L(`Knackzeit: ${crack}`, `Time to crack: ${crack}`);
     lab.append(head, time);
   }
-  A2P.tip(lab, fun ? L("Unter 8 Zeichen oder sofort zu knacken: gut zum Ausprobieren, kein Schutz. Für Echtes einen ganzen Satz nehmen.",
+  if(ACC) accSummary();                         // the folded step 2 quotes this line
+  A2P.tip(lab, pwIsPublic() ? "" : fun ? L("Unter 8 Zeichen oder sofort zu knacken: gut zum Ausprobieren, kein Schutz. Für Echtes einen ganzen Satz nehmen.",
                        "Under 8 characters or cracked instantly: fine for trying things out, no protection. For anything real, use a whole sentence.")
     : r.hint ? t(r.hint) : "");
 }
@@ -9388,30 +9429,47 @@ function typeInto(el, text, ms, run){
     const step = (now) => {
       if(run !== exRun) return res(false);
       const n = Math.min(text.length, Math.ceil(text.length * (now - t0) / ms));
-      if(el.value !== text.slice(0, n)){ el.value = text.slice(0, n); el.dispatchEvent(new Event("input")); }
+      if(el.value !== text.slice(0, n)){
+        el.value = text.slice(0, n);
+        if(el.id === "enc-secret") exWrote = el.value;
+        el.dispatchEvent(new Event("input"));
+      }
       if(n < text.length) requestAnimationFrame(step); else res(true);
     };
     requestAnimationFrame(step);
   });
 }
-const exStop = (e) => { if(e.isTrusted && exRun % 2) exRun++; };   // ungerade = läuft gerade
+const exStop = (e) => {                      // ungerade = läuft gerade
+  if(!e.isTrusted || !(exRun % 2)) return;
+  exRun++;
+  // Stopped before the password was complete: half a public phrase does not stay in the field.
+  if(!$("enc-secret").value) hidePw("enc-secret", "enc-eye");
+  else if(exWrote !== exUsed.pw) dropExamplePw();
+};
+// What someone types or empties in the password field is theirs, not the example's.
+document.addEventListener("input", (e) => {
+  if(e.target.id === "enc-secret" && (e.isTrusted || !e.target.value)) exWrote = "";
+  if(e.target.id === "enc-secret" || e.target.id === "enc-text") syncExamplePw();
+}, true);
 $("panel-enc").addEventListener("keydown", exStop, true);
 $("panel-enc").addEventListener("pointerdown", (e) => { if(e.target.closest("input, textarea")) exStop(e); }, true);
 const tryExample = async (ex) => {
   const run = exRun += exRun % 2 ? 2 : 1;
-  const pw = L("Kaffee schmeckt um Mitternacht nach Abenteuer", "coffee tastes like adventure at midnight");
-  const text = L("Treffpunkt morgen 19 Uhr am alten Brunnen. Bring den Ersatzschlüssel mit.",
-                 "Meet tomorrow at 7 pm by the old fountain. Bring the spare key.");
+  const x = exUsed = L(EXAMPLES.de, EXAMPLES.en), { pw, text } = x;
+  exWrote = "";
   const calm = calmMotion(), how = calm ? "auto" : "smooth";
   if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   showPw("enc-secret", "enc-eye");          // nur beim Beispiel: das Passwort ist zum Ansehen offen
   if(calm){
     $("enc-text").value = text; $("enc-text").dispatchEvent(new Event("input"));
-    $("enc-secret").value = pw; $("enc-secret").dispatchEvent(new Event("input"));
+    $("enc-secret").value = exWrote = pw; $("enc-secret").dispatchEvent(new Event("input"));
   }else{
     if(!await typeInto($("enc-text"), text, 1100, run)) return;
     await sleepMs(150);
     $("enc-step2").scrollIntoView({ block: "nearest", behavior: how });
+    // A file or a recording was chosen while the text typed itself: no password for that.
+    if(run !== exRun) return;
+    if(!contentIs(x)){ exRun++; hidePw("enc-secret", "enc-eye"); return; }
     if(!await typeInto($("enc-secret"), pw, 600, run)) return;
     await sleepMs(200);
   }
@@ -9801,7 +9859,8 @@ async function runEncrypt(){
   const secret = $("enc-secret").value;
   const pwKurz = secret.length > 0 && secret.length < PW_MIN;
   const pwLang = secret.normalize("NFC").length > PW_MAX;
-  if(!secret || pwKurz || pwLang || !contentBytes()){
+  const pwPublic = pwIsPublic();
+  if(!secret || pwKurz || pwLang || pwPublic || !contentBytes()){
     lastPacked = null;
     $("enc-result").classList.remove("show");
     setAction(false, outCarrier);
@@ -9811,6 +9870,7 @@ async function runEncrypt(){
                     `the secret password may have at most ${PW_MAX} characters.`)
          : pwKurz ? L(`das geheime Passwort braucht mindestens ${PW_MIN} Zeichen.`,
                     `the secret password needs at least ${PW_MIN} characters.`)
+         : pwPublic ? L("oben ein eigenes Passwort eingeben.", "enter a password of your own above.")
          : !secret && !contentBytes() ? t("oben etwas zum Verschlüsseln wählen und das geheime Passwort eingeben.")
          : !secret ? t("oben noch das geheime Passwort eingeben.")
          : t("oben noch etwas zum Verschlüsseln wählen.")));
@@ -9850,7 +9910,7 @@ for(const f of document.querySelectorAll(".secret-form"))
   f.addEventListener("submit", (e) => e.preventDefault());
 function offerSecretSave(){
   const secret = $("enc-secret").value;
-  if(!secret) return;
+  if(!secret || exampleOf(secret)) return;   // the public example password is never offered for saving
   try{
     if(window.PasswordCredential && navigator.credentials && navigator.credentials.store)
       navigator.credentials.store(
@@ -10971,6 +11031,9 @@ function clearProbeFiles(){ probeFileRows.length = 0; fdProbe.set(null); drawPro
 var fdProbe = A2P_FileDrop($("probe-drop"), fdOpts({
   ids: { thumb: "probe-file-thumb", pick: "probe-file-btn", name: "probe-file-name", clear: "probe-file-clear", input: "probe-file-input", paste: "probe-file-paste" },
   take: (f) => addProbeFile(f), clear: () => clearProbeFiles() }));
+/* A chosen file's path is form state too: browsers wrote it to their session files. All file fields
+   exist by now (the four drop areas built them). */
+for(const i of document.querySelectorAll("input[type=file]")) i.autocomplete = "off";
 /* Ein Ablauf für alles: oben wählen, was getestet wird; der große Knopf verschickt es
    (Text teilen/kopieren, Testdatei teilen/herunterladen); unten kommt zurück, was angekommen ist. */
 let probeKind = "text";
@@ -11141,7 +11204,7 @@ function accSet(n, open){
 }
 function accDone(n){
   if(n === 1) return contentBytes() > 0;
-  if(n === 2){ const len = $("enc-secret").value.normalize("NFC").length; return len >= PW_MIN && len <= PW_MAX; }
+  if(n === 2){ const len = $("enc-secret").value.normalize("NFC").length; return len >= PW_MIN && len <= PW_MAX && !pwIsPublic(); }
   return false;
 }
 function accSummary(){
