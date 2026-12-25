@@ -3,6 +3,19 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2026.12.25 · typed and decrypted text no longer reaches the browser's session files
+
+Browsers could keep text from the page in their session files on the device: what you typed, what was
+decrypted, the hidden text of a QR code, and a password while it was shown in plain. Anyone with access
+to the browser profile could read it there. hushlock now tells the browser not to keep these fields.
+
+The message format is unchanged: everything written with an earlier version still opens.
+
+- The message field, the decrypted results and the hidden text of a QR code are never kept by the browser.
+- A password is not kept while it is shown; hidden again, it behaves as before with your password manager.
+- A side effect: a half-written message is not restored after the browser closed the tab.
+- The update does not remove what a browser has already written.
+
 ## 2026.12.20 · no freeze on large photos, safer passwords and previews, a short introduction
 
 The message format is unchanged: everything written with an earlier version still opens.

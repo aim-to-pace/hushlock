@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-+op5R7RMUl9e6BwkXZMqhyA/z1khDQr48xVvCPd3gak=' 'sha256-VOqLjG8J1JuOclG5tAOw+Rj5n5MvYUh+7B/QIsreS14='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-1FFM8eJJrDRICt94nfIxtpyhcyCHraM1/zxzYz+FWk4=' 'sha256-QFFgL5NH5s3uZCxHgUBNLd1YLSX79QnqT4jUMU62LwA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1284,7 +1284,8 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
 
       <div id="cp-text">
         <div class="box">
-          <textarea id="enc-text" class="field" rows="2" aria-label="Nachricht"></textarea>
+          <!-- autocomplete="off" on every field with readable content: browsers write form fields to their session files. -->
+          <textarea id="enc-text" class="field" rows="2" autocomplete="off" aria-label="Nachricht"></textarea>
           <div class="ph" id="enc-ph"><span class="ph-t"><span>Klartext hier eintippen</span><span class="ph-or" id="enc-ph-or">oder</span></span><span class="ex-row" id="enc-ex-row"><button class="example-btn" id="enc-example" type="button" data-ex="vs">Teste „1 Emoji“</button><button class="example-btn" id="enc-example-link" type="button" data-ex="link">Teste „Link &amp; QR“</button></span></div>
           <button class="clear-btn" type="button" data-clear="enc-text"
                   title="Feld leeren" aria-label="Feld leeren" disabled>🗑</button>
@@ -1487,7 +1488,7 @@ dialog.a2p-vc { margin-block: max(12px, 6dvh) auto; }   /* both dialogs: the sam
           <dt>Öffentlicher Inhalt</dt><dd id="dec-qr-public"></dd>
           <dt>Versteckter Inhalt</dt><dd id="dec-qr-hidden"></dd>
         </dl>
-        <textarea id="dec-qr-text" class="field" rows="3" readonly hidden aria-label="Versteckter Text"></textarea>
+        <textarea id="dec-qr-text" class="field" rows="3" autocomplete="off" readonly hidden aria-label="Versteckter Text"></textarea>
       </div>
     </div>
 
@@ -5937,7 +5938,7 @@ const A2P_TOOL = {
   // The release this file is. "Check version" (menu and ⓘ → Version) checks the stored copy against it in a
   // dialog; this page itself makes no request. Change release and built with every release, then
   // npm run hushlock:stamp (it writes release and SHA-256 into sw.js); scripts/hushlock-release.mjs checks them.
-  release: '2026.12.20', built: '2026-12-20',
+  release: '2026.12.25', built: '2026-12-25',
   repo: 'aim-to-pace/hushlock',   // the public releases: where "Check version" sends for the second opinion
   home: 'https://hushlock.aim-to-pace.ai/',   // its own address: links of this file that mean "the tool"
   offlineTry: { en: 'Encrypt something.', de: 'Etwas verschlüsseln.' },   // step 3 of the offline check
@@ -8599,8 +8600,7 @@ function fillLimits(){
 function eye(inputId, btnId){
   $(btnId).onclick=()=>{
     const f=$(inputId); const zeigen = f.type==="password";
-    f.type = zeigen ? "text" : "password";
-    setIcon($(btnId), zeigen ? "eye-off" : "eye");
+    (zeigen ? showPw : hidePw)(inputId, btnId);
   };
 }
 eye("enc-secret","enc-eye"); eye("dec-secret","dec-eye");
@@ -10294,8 +10294,10 @@ syncPwCopy();
 A2P.onLang(() => { if(!pwCopyBtn.dataset.sure) pwCopyDisarm(); });
 
 // Passwort wieder verdecken (Auge zu): nach dem Leeren und wenn ein anderer Inhalt kommt.
-function hidePw(inputId, btnId){ $(inputId).type = "password"; setIcon($(btnId), "eye"); }
-function showPw(inputId, btnId){ $(inputId).type = "text"; setIcon($(btnId), "eye-off"); }
+// A shown password is a text field, which browsers write to their session files: autocomplete is "off"
+// for exactly that time, set before the type changes, and "current-password" again for the password manager.
+function hidePw(inputId, btnId){ const f = $(inputId); f.type = "password"; f.autocomplete = "current-password"; setIcon($(btnId), "eye"); }
+function showPw(inputId, btnId){ const f = $(inputId); f.autocomplete = "off"; f.type = "text"; setIcon($(btnId), "eye-off"); }
 async function clearClip(){
   if(clipUsed){ try{ await navigator.clipboard.writeText(""); clipUsed = false; }catch(e){ /* nicht erlaubt: bleibt, wie es ist */ } }
 }
@@ -10688,7 +10690,8 @@ function renderDecList(items){
       item.append(e);
     }else if(r.kind === "text"){
       const ta = document.createElement("textarea");
-      ta.className = "field"; ta.readOnly = true; ta.rows = 5; ta.value = r.text;
+      ta.className = "field"; ta.readOnly = true; ta.rows = 5;
+      ta.autocomplete = "off"; ta.value = r.text;     // decrypted text must not reach the session files
       ta.setAttribute("aria-label", t("Klartext"));
       if(i === 0) ta.id = "dec-out";
       // Gleicher Knopf-Bauplan wie beim Verschlüsseln: Kicker + Hauptzeile.
