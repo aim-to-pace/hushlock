@@ -3,6 +3,22 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2027.01.01 · a copied password stays on the clipboard until you replace it
+
+After you copied a password, the page promised to clear the clipboard after 30 seconds. **That promise was
+wrong:** browsers do not reliably allow it. Firefox never cleared it, Chrome only while you stayed on the
+page or when you came back to it. When you came back, it could also delete something you had copied
+elsewhere in the meantime. If you relied on it, copy something else now, and delete the password from the
+clipboard history if your device keeps one.
+
+The message format is unchanged: everything written with an earlier version still opens.
+
+- hushlock no longer clears the clipboard by itself, and no longer says it will.
+- Copying a password still takes two presses. The warning now says what matters: other apps can read or
+  store a copied password.
+- "Clear" under the form still empties the clipboard at once if hushlock copied something into it, as far
+  as the browser allows it.
+
 ## 2026.12.25.2 · the public example password no longer protects your own message
 
 After "Try …", the example password stayed in the password field. Whoever then emptied or changed the

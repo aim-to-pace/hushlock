@@ -29,7 +29,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Content-Security-Policy: connect-src 'none' = diese Seite kann keine Verbindung aufbauen; script-src = nur die
      SHA-256 der eigenen Skripte. Die Hashes setzt npm run hushlock:stamp (scripts/hushlock-csp.mjs). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-D8yxv1kbtLxAQPIT77uluQBybrM39KqozTAZ+rw448s=' 'sha256-LldpTTQ+lQzKsyuf+dCKHP7/GxO+GXZ06e+ir6ZQTOE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JAqxhl0OLcGQlHnBQjeUGtcMbsGaUN941gRYZTP/T60=' 'sha256-T2UnZ697QEYGWC08RLPvYmF25M6TPpyfYk0igJDyebY=' 'sha256-1NHIWbY8O/iArqoH2lehnlBEkWjuVKzVMD2Ls6xgKQE='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#090a13" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f5f9" media="(prefers-color-scheme: light)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -5938,7 +5938,7 @@ const A2P_TOOL = {
   // The release this file is. "Check version" (menu and ⓘ → Version) checks the stored copy against it in a
   // dialog; this page itself makes no request. Change release and built with every release, then
   // npm run hushlock:stamp (it writes release and SHA-256 into sw.js); scripts/hushlock-release.mjs checks them.
-  release: '2026.12.25.2', built: '2026-12-25',
+  release: '2027.01.01', built: '2027-01-01',
   repo: 'aim-to-pace/hushlock',   // the public releases: where "Check version" sends for the second opinion
   home: 'https://hushlock.aim-to-pace.ai/',   // its own address: links of this file that mean "the tool"
   offlineTry: { en: 'Encrypt something.', de: 'Etwas verschlüsseln.' },   // step 3 of the offline check
@@ -8491,8 +8491,7 @@ function clearMsg(el){ el.textContent=""; el.className="msg"; }
 // labelEl: bei mehrzeiligen Knöpfen nur die Textzeile blinken lassen, sonst
 // würde die Rückmeldung die Knopfstruktur zerstören.
 let clipUsed = false;   // hat hushlock die Zwischenablage befüllt? (Aufräumen leert sie dann)
-let clipSeq = 0;        // zählt jede Kopie von hushlock: das Passwort wird nur geleert, wenn es die letzte war
-function clipWrote(){ clipUsed = true; return ++clipSeq; }
+function clipWrote(){ clipUsed = true; }
 function copyFrom(el, btn, labelEl){
   const target = labelEl || btn;
   const flash=(txt,cls)=>{ const t=target.textContent; target.textContent=txt;
@@ -10300,13 +10299,11 @@ $("enc-try").onclick = async () => {
 /* Aufräumen (optional, zugeklappt): alle Felder leer, die Zwischenablage leer, wenn hushlock sie
    zuletzt befüllt hat, dann neu laden — so sind auch Dateien und Aufnahmen aus dem Speicher weg.
    Zweimal klicken, weil es nicht rückgängig zu machen ist. */
-/* Passwort kopieren: Eine Webseite kann die Zwischenablage nicht schützen — Tastatur-
-   (Gboard) und Windows-Verlauf (Win+V) speichern mit, nur Apps können das abschalten. Deshalb zweimal:
-   der erste Klick schaltet scharf und sagt das per Toast, der zweite kopiert. Nach 30 s leert hushlock die
-   Zwischenablage wieder — sofern hushlock seitdem nichts anderes kopiert hat. Ist hushlock dann nicht im
-   Vordergrund (der Browser lässt nur dann schreiben), geschieht es beim Zurückkommen. */
-const PW_CLIP_MS = 30000;
-let pwClip = { seq: 0, due: 0, timer: 0 }, pwSureTimer = 0;
+/* Passwort kopieren: Eine Webseite kann die Zwischenablage nicht schützen und nicht verlässlich wieder leeren
+   (der Browser lässt das nur gleich nach einem Druck zu). Deshalb zweimal: der erste Druck schaltet scharf und
+   sagt das per Toast, der zweite kopiert. Danach gehört die Zwischenablage dem Menschen, hushlock fasst sie
+   von selbst nicht mehr an. */
+let pwSureTimer = 0;
 const pwCopyBtn = $("enc-pw-copy");
 // Ein Toast mit Warnsymbol vorn (dasselbe Symbol wie am Knopf).
 function sayWarn(text){
@@ -10320,34 +10317,23 @@ function pwCopyDisarm(){
   A2P.tip(pwCopyBtn, L("Passwort kopieren", "Copy password"));
 }
 function syncPwCopy(){ pwCopyBtn.disabled = !$("enc-secret").value; if(pwCopyBtn.disabled) pwCopyDisarm(); }
-async function pwClipClear(){
-  if(!pwClip.due || pwClip.seq !== clipSeq){ pwClip.due = 0; return; }   // inzwischen etwas anderes kopiert
-  if(Date.now() < pwClip.due) return;
-  if(!document.hasFocus()) return;                                        // beim Zurückkommen
-  try{ await navigator.clipboard.writeText(""); }catch(e){ return; }
-  pwClip.due = 0; clipUsed = false;
-  A2P.say(L("Zwischenablage geleert: Das Passwort ist dort nicht mehr.", "Clipboard cleared: the password is no longer there."));
-}
-addEventListener("focus", pwClipClear);
-document.addEventListener("visibilitychange", () => { if(!document.hidden) setTimeout(pwClipClear, 300); });
 pwCopyBtn.onclick = async () => {
   const pw = $("enc-secret").value;
   if(!pw) return;
   if(!pwCopyBtn.dataset.sure){
     pwCopyBtn.dataset.sure = "1";
     setIcon(pwCopyBtn, "warning");
-    A2P.tip(pwCopyBtn, L("Zum Kopieren nochmal klicken", "Click again to copy"));
-    sayWarn(L("Vorsicht: Die Zwischenablage ist nicht sicher — Tastatur und Windows-Verlauf können das Passwort speichern. Zum Kopieren nochmal klicken.",
-      "Careful: the clipboard is not safe — the keyboard and the Windows history can keep the password. Click again to copy."));
+    A2P.tip(pwCopyBtn, L("Nochmal drücken zum Kopieren", "Press again to copy"));
+    sayWarn(L("Ein kopiertes Passwort ist ungeschützt: Andere Apps können es mitlesen oder speichern. Nochmal drücken, um es trotzdem zu kopieren.",
+      "A copied password is unprotected: other apps can read or store it. Press again to copy it anyway."));
     pwSureTimer = setTimeout(pwCopyDisarm, 4000);
     return;
   }
   pwCopyDisarm();
   try{ await navigator.clipboard.writeText(pw); }
   catch(e){ A2P.say(L("Kopieren hat der Browser nicht erlaubt.", "The browser did not allow copying.")); return; }
-  clearTimeout(pwClip.timer);
-  pwClip = { seq: clipWrote(), due: Date.now() + PW_CLIP_MS, timer: setTimeout(pwClipClear, PW_CLIP_MS) };
-  A2P.say(L("Passwort kopiert. hushlock leert die Zwischenablage in 30 Sekunden wieder.", "Password copied. hushlock clears the clipboard again in 30 seconds."));
+  clipWrote();
+  A2P.say(L("Passwort kopiert.", "Password copied."));
 };
 $("enc-secret").addEventListener("input", syncPwCopy);
 syncPwCopy();
