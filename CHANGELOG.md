@@ -3,6 +3,17 @@
 Curated by hand, newest first. Versions are dates (`YYYY.MM.DD`, a further release on the same day adds
 `.2`). Each release on GitHub carries `hushlock.html` and `SHA256SUMS`.
 
+## 2027.01.01.2 · "Print QR code" prints the code again
+
+**The printed sheet was empty:** "Print QR code" came out as a blank page, both for a message link and for the
+explanation for your recipient. This was so from release 2026.12.20 on. If you handed out or put up such a
+sheet without looking at it, print it again. Saving the QR code as a picture was not affected.
+
+The message format is unchanged: everything written with an earlier version still opens.
+
+- The page's footer was never closed, so the print sheet ended up inside it and was hidden together with it.
+  Nothing changes on screen.
+
 ## 2027.01.01 · a copied password stays on the clipboard until you replace it
 
 After you copied a password, the page promised to clear the clipboard after 30 seconds. **That promise was

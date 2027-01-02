@@ -3,8 +3,8 @@
 // SHA-256 von index.html (LF), womit „Version prüfen“ die gespeicherte Kopie vergleicht. Beide werden
 // NICHT von Hand gesetzt (`npm run hushlock:stamp`; `npm run test:hushlock-core` prüft sie). Der Rumpf
 // darunter kommt per `node scripts/tool-frame-sync.mjs` aus dem Kit — dort ändern, nicht hier.
-const CACHE = 'hushlock-ccde4440';
-const FILE = { release: '2027.01.01', sha256: 'b936eec40da4496e0e4a7c4ff7b09c26384d1d2447d401300eb12a56056b7154' };
+const CACHE = 'hushlock-a89e3c51';
+const FILE = { release: '2027.01.01.2', sha256: '2407469ae0a1633efc87c4bdbcb1c1cc1e74c1d02736bd1538beb63bf871227f' };
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 // WIDGET tool-sw v1 · body
 /* Cache-first for the tool's own files: after the first visit the tool opens without internet.
